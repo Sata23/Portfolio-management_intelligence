@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PIDOP — Portfolio Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#080b12;--bg2:#0e1220;--bg3:#131825;--bg4:#181f2e;
+  --sur:#1c2333;--sur2:#21293c;
+  --bdr:rgba(255,255,255,.06);--bdr2:rgba(255,255,255,.12);--bdr3:rgba(255,255,255,.2);
+  --tx:#dde3f0;--tx2:#7c889e;--tx3:#4a5568;
+  --blue:#4d8ef0;--blue2:#2563d4;--blue-d:rgba(77,142,240,.13);
+  --teal:#2dd4bf;--teal-d:rgba(45,212,191,.13);
+  --amb:#f59e0b;--amb-d:rgba(245,158,11,.13);
+  --red:#f04444;--red-d:rgba(240,68,68,.13);
+  --grn:#22c55e;--grn-d:rgba(34,197,94,.13);
+  --pur:#a78bfa;--pur-d:rgba(167,139,250,.13);
+  --crl:#fb7185;--crl-d:rgba(251,113,133,.13);
+  --fn:'DM Sans',sans-serif;--mono:'DM Mono',monospace;--disp:'Fraunces',serif;
+  --r:9px;--rl:13px;
+  --sw:252px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+html{overflow-x:hidden;}
+body{background:var(--bg);color:var(--tx);font-family:var(--fn);font-size:13.5px;line-height:1.55;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--sur2);border-radius:2px;}
+
+/* ── SIDEBAR ─────────────────────────────── */
+#sb{
+  position:fixed;top:0;left:0;width:var(--sw);height:100vh;
+  background:var(--bg2);border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;z-index:200;
+  transition:transform .26s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
+}
+.sl{padding:16px 18px 13px;border-bottom:1px solid var(--bdr);}
+.sl-wm{font-family:var(--disp);font-size:14px;color:var(--tx);display:flex;align-items:center;gap:7px;}
+.sl-dot{width:6px;height:6px;background:var(--teal);border-radius:50%;flex-shrink:0;animation:pls 2s infinite;}
+@keyframes pls{0%,100%{opacity:1}50%{opacity:.35}}
+.sl-sub{font-size:9.5px;color:var(--tx3);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+nav{flex:1;overflow-y:auto;padding:8px 0;scrollbar-width:none;}
+nav::-webkit-scrollbar{display:none;}
+.ns{padding:8px 18px 3px;font-size:9.5px;color:var(--tx3);letter-spacing:1.5px;text-transform:uppercase;font-family:var(--mono);}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 18px;color:var(--tx2);cursor:pointer;font-size:12.5px;transition:background .12s,color .12s;position:relative;border:none;background:none;width:100%;text-align:left;}
+.ni:hover{color:var(--tx);background:rgba(255,255,255,.04);}
+.ni.act{color:var(--blue);background:var(--blue-d);}
+.ni.act::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--blue);border-radius:0 3px 3px 0;}
+.ni i{font-size:13px;width:16px;flex-shrink:0;}
+.nb{margin-left:auto;font-size:9px;background:var(--red-d);color:var(--red);border-radius:8px;padding:1px 6px;font-family:var(--mono);}
+.sf{padding:12px 18px;border-top:1px solid var(--bdr);}
+
+/* ── OVERLAY ─────────────────────────────── */
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:199;touch-action:none;}
+#overlay.open{display:block;}
+
+/* ── HEADER ─────────────────────────────── */
+#main{margin-left:var(--sw);min-height:100vh;display:flex;flex-direction:column;transition:margin-left .26s cubic-bezier(.4,0,.2,1);overflow-x:hidden;}
+#hdr{
+  position:sticky;top:0;z-index:100;
+  background:var(--bg2);border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;padding:0 22px;gap:10px;
+  min-height:54px;flex-wrap:wrap;row-gap:0;
+}
+#hdr-left{display:flex;flex-direction:column;min-width:0;}
+.ht{font-family:var(--disp);font-weight:300;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hbc{font-size:9.5px;color:var(--tx3);font-family:var(--mono);}
+#hdr-sp{flex:1;min-width:8px;}
+#hdr-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+
+/* form controls */
+select,input[type=text]{
+  background:var(--sur);border:1px solid var(--bdr2);color:var(--tx);
+  padding:5px 10px;border-radius:var(--r);font-size:11.5px;font-family:var(--fn);
+  outline:none;appearance:none;cursor:pointer;max-width:180px;
+}
+select:focus,input:focus{border-color:var(--blue);}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:11.5px;font-family:var(--fn);border-radius:var(--r);cursor:pointer;border:1px solid var(--bdr2);background:var(--sur);color:var(--tx2);transition:all .12s;white-space:nowrap;}
+.btn:hover{background:var(--sur2);color:var(--tx);}
+.btnp{background:var(--blue);color:#fff !important;border-color:var(--blue2);}
+.btnp:hover{background:var(--blue2);}
+.tf{display:flex;background:var(--sur);border:1px solid var(--bdr2);border-radius:var(--r);overflow:hidden;}
+.tf button{padding:4px 11px;font-size:10.5px;font-family:var(--mono);cursor:pointer;color:var(--tx2);border:none;background:none;transition:all .12s;}
+.tf button:hover{color:var(--tx);}
+.tf button.act{background:var(--blue);color:#fff;}
+#hbg{display:none;background:none;border:none;color:var(--tx2);cursor:pointer;font-size:18px;padding:4px;flex-shrink:0;}
+
+/* ── CONTENT ─────────────────────────────── */
+#content{padding:18px 22px;flex:1;min-width:0;}
+.pg{display:none;animation:fi .28s ease;}
+.pg.act{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── KPI STRIP ─────────────────────────────── */
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-bottom:18px;}
+.kc{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--rl);padding:12px 14px;position:relative;overflow:hidden;}
+.kc::after{content:'';position:absolute;top:-10px;right:-10px;width:50px;height:50px;border-radius:50%;opacity:.07;pointer-events:none;}
+.kc.bl::after{background:var(--blue)}.kc.tl::after{background:var(--teal)}.kc.am::after{background:var(--amb)}
+.kc.rd::after{background:var(--red)}.kc.gn::after{background:var(--grn)}.kc.pu::after{background:var(--pur)}.kc.cr::after{background:var(--crl)}
+.kl{font-size:9.5px;color:var(--tx3);letter-spacing:.4px;text-transform:uppercase;font-family:var(--mono);margin-bottom:4px;}
+.kv{font-size:22px;font-weight:500;font-family:var(--disp);line-height:1;margin-bottom:2px;}
+.kv.bl{color:var(--blue)}.kv.tl{color:var(--teal)}.kv.am{color:var(--amb)}.kv.rd{color:var(--red)}
+.kv.gn{color:var(--grn)}.kv.pu{color:var(--pur)}.kv.cr{color:var(--crl)}
+.kd{font-size:10px;color:var(--tx3);}
+.kd.up{color:var(--grn)}.kd.dn{color:var(--red)}
+
+/* ── GRIDS ─────────────────────────────── */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-bottom:11px;}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:11px;}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:11px;}
+.g31{display:grid;grid-template-columns:3fr minmax(0,1fr);gap:11px;margin-bottom:11px;}
+.g13{display:grid;grid-template-columns:minmax(0,1fr) 3fr;gap:11px;margin-bottom:11px;}
+
+/* ── CARDS ─────────────────────────────── */
+.card{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--rl);padding:15px 17px;min-width:0;}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:11px;gap:8px;flex-wrap:wrap;}
+.ct{font-size:12.5px;font-weight:500;color:var(--tx);}
+.cs{font-size:10px;color:var(--tx3);margin-top:2px;}
+.cw{position:relative;width:100%;min-width:0;}
+
+/* ── PORTFOLIO CARDS ─────────────────────────────── */
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:11px;margin-bottom:18px;}
+.pf-card{border-radius:var(--rl);border:1px solid var(--bdr);padding:16px 18px;cursor:pointer;transition:border-color .18s,transform .18s;position:relative;overflow:hidden;}
+.pf-card:hover{transform:translateY(-1px);border-color:var(--bdr2);}
+.pf-card.sel{border-width:2px;}
+.pf-name{font-family:var(--disp);font-size:15px;font-weight:400;margin-bottom:2px;}
+.pf-meta{font-size:9.5px;color:var(--tx3);font-family:var(--mono);margin-bottom:12px;}
+.pf-kpis{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.pf-k{background:rgba(0,0,0,.22);border-radius:7px;padding:8px 9px;}
+.pf-kl{font-size:9px;color:var(--tx3);font-family:var(--mono);letter-spacing:.3px;text-transform:uppercase;margin-bottom:2px;}
+.pf-kv{font-size:16px;font-weight:500;font-family:var(--disp);}
+.pf-bar{margin-top:10px;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;}
+.pf-bar-fill{height:100%;border-radius:2px;transition:width .6s ease;}
+
+/* ── TABLES ─────────────────────────────── */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.dt{width:100%;border-collapse:collapse;font-size:12px;}
+.dt th{text-align:left;padding:7px 10px;font-size:9px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--tx3);border-bottom:1px solid var(--bdr);font-weight:400;white-space:nowrap;}
+.dt td{padding:8px 10px;border-bottom:1px solid var(--bdr);color:var(--tx2);vertical-align:middle;white-space:nowrap;}
+.dt tr:last-child td{border-bottom:none;}
+.dt tr:hover td{background:rgba(255,255,255,.015);color:var(--tx);}
+.dt td:first-child{color:var(--tx);font-weight:500;}
+
+/* ── PROJECT REGISTER ROWS ─────────────────────────────── */
+.proj-hdr,.proj-row{display:grid;gap:8px;padding:9px 13px;align-items:center;font-size:11.5px;border-bottom:1px solid var(--bdr);}
+.proj-hdr{grid-template-columns:2fr 1.4fr repeat(5,1fr);font-size:9px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--tx3);}
+.proj-row{grid-template-columns:2fr 1.4fr repeat(5,1fr);}
+.proj-row:last-child{border-bottom:none;}
+.proj-row:hover{background:rgba(255,255,255,.02);}
+
+/* ── BADGES ─────────────────────────────── */
+.bdg{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 7px;border-radius:5px;font-family:var(--mono);white-space:nowrap;}
+.b-gn{background:var(--grn-d);color:var(--grn)}.b-am{background:var(--amb-d);color:var(--amb)}
+.b-rd{background:var(--red-d);color:var(--red)}.b-bl{background:var(--blue-d);color:var(--blue)}
+.b-tl{background:var(--teal-d);color:var(--teal)}.b-pu{background:var(--pur-d);color:var(--pur)}
+.b-gy{background:rgba(255,255,255,.06);color:var(--tx2)}.b-cr{background:var(--crl-d);color:var(--crl)}
+
+/* ── PROGRESS ─────────────────────────────── */
+.pr{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.prl{font-size:11px;color:var(--tx2);min-width:90px;}
+.prt{flex:1;height:5px;background:var(--sur);border-radius:3px;overflow:hidden;}
+.prf{height:100%;border-radius:3px;}
+.prp{font-size:10px;font-family:var(--mono);color:var(--tx3);min-width:30px;text-align:right;}
+
+/* ── P&L TABLE ─────────────────────────────── */
+.pl-table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.pl-table th{padding:7px 10px;font-size:9px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--tx3);border-bottom:1px solid var(--bdr);text-align:right;white-space:nowrap;}
+.pl-table th:first-child{text-align:left;min-width:180px;}
+.pl-table td{padding:7px 10px;border-bottom:1px solid var(--bdr);text-align:right;font-family:var(--mono);color:var(--tx2);white-space:nowrap;}
+.pl-table td:first-child{text-align:left;color:var(--tx);font-family:var(--fn);font-weight:500;}
+.pl-table tr:hover td{background:rgba(255,255,255,.012);}
+.pl-table .tot td{border-top:1px solid var(--bdr2);color:var(--tx);font-weight:600;}
+.pl-table .gp td{color:var(--grn);}
+.pl-table .sh td{background:var(--sur);font-size:9px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--tx3);padding:5px 10px;}
+
+/* ── TABS ─────────────────────────────── */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--bdr);margin-bottom:14px;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:8px 14px;font-size:12px;color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .12s;}
+.tab:hover{color:var(--tx);}
+.tab.act{color:var(--blue);border-bottom-color:var(--blue);}
+.tp{display:none;}.tp.act{display:block;}
+
+/* ── LEGEND ─────────────────────────────── */
+.leg{display:flex;gap:12px;font-size:10px;color:var(--tx3);flex-wrap:wrap;margin-bottom:8px;}
+.leg span{display:flex;align-items:center;gap:4px;}
+.ld{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+
+/* ── UTIL ─────────────────────────────── */
+.st{font-size:17px;font-family:var(--disp);font-weight:300;color:var(--tx);margin-bottom:4px;}
+.sd{font-size:11px;color:var(--tx3);margin-bottom:14px;}
+.mt12{margin-top:12px;}.mt18{margin-top:18px;}
+.flex{display:flex;align-items:center;gap:8px;}
+.mono{font-family:var(--mono);}
+.scC{color:#4a5568;}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+
+/* ── MODAL ─────────────────────────────── */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;align-items:center;justify-content:center;padding:16px;}
+.modal-ov.open{display:flex;}
+.modal{background:var(--bg3);border:1px solid var(--bdr2);border-radius:var(--rl);padding:22px;max-width:380px;width:100%;}
+.exp-opt{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--bdr);border-radius:var(--r);margin-bottom:6px;cursor:pointer;transition:background .12s;}
+.exp-opt:hover{background:var(--sur);}
+.exp-ico{width:33px;height:33px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+
+/* ── RISK ALERTS ─────────────────────────────── */
+.risk-item{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border-radius:var(--r);margin-bottom:8px;}
+.risk-item:last-child{margin-bottom:0;}
+
+/* ── RESPONSIVE ─────────────────────────── */
+@media(max-width:1024px){
+  :root{--sw:252px;}
+  #sb{transform:translateX(calc(-1 * var(--sw)));}
+  #sb.open{transform:translateX(0);}
+  #main{margin-left:0 !important;}
+  #hbg{display:flex !important;}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));}
+}
+@media(max-width:700px){
+  .g2,.g31,.g13{grid-template-columns:1fr;}
+  .g3{grid-template-columns:1fr;}
+  .pf-grid{grid-template-columns:1fr;}
+  .kg{grid-template-columns:repeat(2,1fr);}
+  #content{padding:12px 12px;}
+  #hdr{padding:0 12px;gap:6px;}
+  .proj-hdr,.proj-row{grid-template-columns:2fr 1fr 80px;}
+  .proj-hdr>*:nth-child(n+4),.proj-row>*:nth-child(n+4){display:none;}
+  select{max-width:140px;}
+  .ht{font-size:14px;}
+}
+@media(max-width:420px){
+  .kg{grid-template-columns:1fr 1fr;}
+  .kv{font-size:19px;}
+}
+
+/* ── RECOMMENDATION ENGINE ─────────────────────────── */
+.reco-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:18px;}
+.reco-card{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--rl);overflow:hidden;transition:border-color .2s,transform .18s;}
+.reco-card:hover{border-color:var(--bdr2);transform:translateY(-1px);}
+.reco-card.critical{border-left:3px solid var(--red);}
+.reco-card.warning{border-left:3px solid var(--amb);}
+.reco-card.opportunity{border-left:3px solid var(--blue);}
+.reco-head{padding:14px 16px 10px;border-bottom:1px solid var(--bdr);display:flex;align-items:flex-start;gap:10px;}
+.reco-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.reco-title{font-size:12.5px;font-weight:500;color:var(--tx);line-height:1.4;}
+.reco-meta{font-size:10px;color:var(--tx3);margin-top:2px;font-family:var(--mono);}
+.reco-body{padding:12px 16px;}
+.reco-narrative{font-size:12px;color:var(--tx2);line-height:1.65;margin-bottom:10px;}
+.reco-rx{background:var(--sur);border-radius:8px;padding:10px 12px;}
+.reco-rx-title{font-size:9.5px;color:var(--tx3);font-family:var(--mono);letter-spacing:.8px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.reco-rx-item{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;color:var(--tx2);margin-bottom:5px;line-height:1.5;}
+.reco-rx-item:last-child{margin-bottom:0;}
+.reco-rx-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.reco-footer{padding:8px 16px 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+.reco-expand-btn{font-size:11px;color:var(--blue);cursor:pointer;background:none;border:none;display:flex;align-items:center;gap:4px;padding:3px 0;}
+.reco-expand-btn:hover{color:var(--teal);}
+.reco-ai-panel{display:none;border-top:1px solid var(--bdr);padding:12px 16px;background:var(--bg4);}
+.reco-ai-panel.open{display:block;}
+.reco-ai-stream{font-size:12px;color:var(--tx2);line-height:1.7;}
+.reco-ai-stream .cursor{display:inline-block;width:2px;height:13px;background:var(--blue);vertical-align:text-bottom;animation:blink .7s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.reco-ai-loading{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--tx3);}
+.reco-ai-loading i{animation:spin 1s linear infinite;}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.reco-tabs{display:flex;gap:0;border-bottom:1px solid var(--bdr);margin-bottom:16px;overflow-x:auto;scrollbar-width:none;}
+.reco-tabs::-webkit-scrollbar{display:none;}
+.reco-tab{padding:8px 14px;font-size:12px;color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .12s;}
+.reco-tab:hover{color:var(--tx);}
+.reco-tab.act{color:var(--blue);border-bottom-color:var(--blue);}
+.exec-brief{background:linear-gradient(135deg,var(--bg4),var(--bg3));border:1px solid var(--bdr2);border-radius:var(--rl);padding:18px 20px;margin-bottom:18px;position:relative;overflow:hidden;}
+.exec-brief::before{content:'';position:absolute;top:-30px;right:-30px;width:110px;height:110px;background:var(--blue);opacity:.04;border-radius:50%;}
+.exec-brief-title{font-family:var(--disp);font-size:14.5px;font-weight:400;color:var(--teal);margin-bottom:8px;}
+.exec-brief-body{font-size:12.5px;color:var(--tx2);line-height:1.75;}
+.exec-brief-body strong{color:var(--tx);font-weight:500;}
+.ai-gen-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border:none;border-radius:var(--r);font-size:12px;font-family:var(--fn);cursor:pointer;transition:opacity .15s;}
+.ai-gen-btn:hover{opacity:.88;}
+.ai-gen-btn:disabled{opacity:.45;cursor:not-allowed;}
+.impact-meter{display:flex;gap:3px;align-items:center;}
+.impact-dot{width:7px;height:7px;border-radius:50%;}
+.severity-chip{display:inline-flex;align-items:center;font-size:9.5px;font-family:var(--mono);padding:2px 7px;border-radius:4px;}
+@media(max-width:700px){.reco-grid{grid-template-columns:1fr;}}
+
+/* ── RESPONSIVE HARDENING ───────────────────────────
+   These overrides keep the dashboard usable across phone, tablet, and
+   narrow laptop widths without changing the data-rendering code. */
+img,svg,canvas{max-width:100%;}
+button,select,input{font:inherit;}
+.btn,.tf button,.tab,.reco-tab,.ni{touch-action:manipulation;}
+.tbl-wrap{max-width:100%;border-radius:inherit;}
+.tbl-wrap table{min-width:max-content;}
+.cw{height:clamp(170px,32vw,260px);}
+.card .cw[style]{height:clamp(180px,34vw,260px) !important;}
+
+@media(max-width:1180px){
+  .g31,.g13{grid-template-columns:1fr;}
+  #hdr{align-items:flex-start;padding-top:8px;padding-bottom:8px;}
+  #hdr-left{padding-top:2px;}
+  #hdr-right{flex:1 1 100%;justify-content:flex-start;min-width:0;}
+}
+
+@media(max-width:900px){
+  body{font-size:13px;}
+  #hdr{min-height:58px;}
+  #content{padding:16px;}
+  .g2,.g3,.g4{grid-template-columns:1fr;}
+  .kg{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));}
+  .card{padding:14px;}
+  .pf-grid,.reco-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+  select,input[type=text]{max-width:100%;}
+  .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:stretch;}
+  .filters>.tf,.filters>select,.filters>input{width:100%;}
+  .filters>.tf button{flex:1;}
+  #pdSel,#teamEmpSel{min-width:0 !important;width:100%;}
+}
+
+@media(max-width:700px){
+  body{font-size:12.5px;line-height:1.5;}
+  #sb{width:min(86vw,var(--sw));}
+  #hdr{
+    position:sticky;
+    padding:8px 10px;
+    gap:8px;
+    align-items:center;
+  }
+  #hbg{
+    width:36px;
+    height:36px;
+    align-items:center;
+    justify-content:center;
+    border-radius:var(--r);
+    background:var(--sur);
+    border:1px solid var(--bdr2);
+  }
+  #hdr-left{flex:1 1 calc(100% - 48px);}
+  .hbc{display:none;}
+  #hdr-sp{display:none;}
+  #hdr-right{
+    flex:1 1 100%;
+    display:grid;
+    grid-template-columns:1fr auto auto;
+    gap:7px;
+    width:100%;
+  }
+  #hdr-right .tf{grid-column:1/-1;width:100%;}
+  #hdr-right .tf button{flex:1;min-height:34px;}
+  #pfSel{grid-column:1/-1;width:100%;max-width:none;}
+  #hdr-right .btn{min-height:34px;justify-content:center;}
+  #hdr-right .btnp{grid-column:auto;}
+  #content{padding:12px 10px;}
+  .st{font-size:15px;}
+  .sd{font-size:10.5px;margin-bottom:12px;}
+  .kg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .kc{padding:10px;}
+  .kv{font-size:18px;word-break:break-word;}
+  .pf-card{padding:13px;}
+  .pf-kpis{grid-template-columns:1fr;}
+  .card{padding:12px;border-radius:10px;}
+  .ch{align-items:flex-start;}
+  .ct{font-size:12px;}
+  .cs{font-size:9.5px;}
+  .leg{gap:8px;font-size:9.5px;}
+  .tabs,.reco-tabs{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px;}
+  .tab,.reco-tab{padding:9px 12px;}
+  .tbl-wrap{margin-left:0;margin-right:0;padding:0;border-radius:0;}
+  .dt,.pl-table{font-size:11px;}
+  .dt th,.dt td,.pl-table th,.pl-table td{padding:7px 8px;}
+  .pl-table th:first-child{min-width:150px;}
+  .proj-hdr{display:none;}
+  .proj-row{
+    grid-template-columns:1fr auto;
+    gap:7px 10px;
+    padding:11px 12px;
+  }
+  .proj-row>*:nth-child(n+4){display:inline-flex;}
+  .proj-row>*:first-child{grid-column:1/-1;}
+  .proj-row>*:nth-child(2),.proj-row>*:nth-child(3){align-self:start;}
+  .proj-row>*:nth-child(n+4){font-size:10.5px;}
+  .pr{display:grid;grid-template-columns:1fr auto;gap:5px 8px;}
+  .prl{min-width:0;}
+  .prt{grid-column:1/-1;grid-row:2;}
+  .prp{min-width:0;}
+  .modal-ov{align-items:flex-end;padding:10px;}
+  .modal{max-width:none;padding:18px;border-radius:12px;}
+  .exec-brief{padding:15px;}
+  .exec-brief-body{font-size:12px;}
+  .reco-head,.reco-body,.reco-footer,.reco-ai-panel{padding-left:12px;padding-right:12px;}
+  .reco-card{border-radius:10px;}
+  .ai-gen-btn{width:100%;justify-content:center;}
+}
+
+@media(max-width:480px){
+  :root{--r:8px;--rl:10px;}
+  #content{padding-left:8px;padding-right:8px;}
+  #hdr-right{grid-template-columns:1fr 42px;}
+  #hdr-right .btnp{grid-column:1;}
+  #hdr-right .btn:not(.btnp){grid-column:2;padding-left:0;padding-right:0;}
+  #hdr-right .btn:not(.btnp) i{margin:0;}
+  #hdr-right .btn:not(.btnp){font-size:0;gap:0;}
+  #hdr-right .btn:not(.btnp) i{font-size:12px;}
+  .kg{grid-template-columns:1fr;}
+  .pf-grid,.reco-grid{grid-template-columns:1fr;}
+  .filters{grid-template-columns:1fr;}
+  .tf{width:100%;}
+  .tf button{flex:1;min-height:34px;padding-left:8px;padding-right:8px;}
+  .btn{padding:6px 10px;}
+  .cw,.card .cw[style]{height:210px !important;}
+  .g3 .cw,.g3 .cw[style]{height:190px !important;}
+  .proj-row{grid-template-columns:1fr;}
+  .proj-row>*{min-width:0;}
+  .bdg{white-space:normal;}
+  .risk-item{padding:10px;gap:9px;}
+  .reco-head{gap:8px;}
+  .reco-icon{width:30px;height:30px;}
+}
+
+@media(max-width:360px){
+  #hdr{padding-left:8px;padding-right:8px;}
+  .ht{font-size:13px;}
+  .kc{padding:9px;}
+  .kl{font-size:8.5px;}
+  .kv{font-size:17px;}
+  .card{padding:10px;}
+  .tab,.reco-tab{padding:8px 10px;font-size:11px;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sb">
+  <div class="sl">
+    <div class="sl-wm"><span class="sl-dot"></span>PIDOP</div>
+    <div class="sl-sub">Portfolio & P&L Intelligence</div>
+  </div>
+  <nav>
+    <div class="ns">Organisation</div>
+    <button class="ni act" data-pg="org"><i class="fa-regular fa-building"></i>Org Overview</button>
+    <button class="ni" data-pg="pnl"><i class="fa-regular fa-scale-balanced"></i>P&L Statement</button>
+    <button class="ni" data-pg="ts"><i class="fa-regular fa-chart-line"></i>Time Series</button>
+    <div class="ns">Portfolios</div>
+    <button class="ni" data-pg="portfolios"><i class="fa-regular fa-layer-group"></i>Portfolio View</button>
+    <button class="ni" data-pg="projs"><i class="fa-regular fa-diagram-project"></i>All Projects</button>
+    <button class="ni" data-pg="pdrilldown"><i class="fa-regular fa-magnifying-glass-chart"></i>Project Drill-down</button>
+    <div class="ns">People</div>
+    <button class="ni" data-pg="team"><i class="fa-regular fa-users"></i>Team Utilization</button>
+    <button class="ni" data-pg="alloc"><i class="fa-regular fa-table-cells"></i>Allocation Matrix</button>
+    <div class="ns">Finance</div>
+    <button class="ni" data-pg="billing"><i class="fa-regular fa-file-invoice-dollar"></i>Billing & Cost</button>
+    <button class="ni" data-pg="forecast"><i class="fa-regular fa-wand-magic-sparkles"></i>Forecast & Risk</button>
+    <button class="ni" data-pg="reco"><i class="fa-regular fa-brain"></i>AI Recommendations<span class="nb" id="recoBadge">…</span></button>
+  </nav>
+  <div class="sf">
+    <div class="flex">
+      <div style="width:30px;height:30px;border-radius:50%;background:var(--blue-d);border:1.5px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--blue);flex-shrink:0">PM</div>
+      <div><div style="font-size:12px;color:var(--tx)">Portfolio Director</div><div style="font-size:9.5px;color:var(--tx3)">Enterprise PMO</div></div>
+    </div>
+  </div>
+</aside>
+<div id="overlay" onclick="closeSB()"></div>
+
+<!-- MAIN -->
+<main id="main">
+  <header id="hdr">
+    <button id="hbg" style="display:none" onclick="openSB()"><i class="fa-solid fa-bars"></i></button>
+    <div id="hdr-left">
+      <div class="ht" id="pgT">Org Overview</div>
+      <div class="hbc" id="pgBC">PIDOP / Organisation</div>
+    </div>
+    <div id="hdr-sp"></div>
+    <div id="hdr-right">
+      <div class="tf" id="tfToggle">
+        <button id="tfD" onclick="setTF('day')" class="act">Daily</button>
+        <button id="tfW" onclick="setTF('week')">Weekly</button>
+        <button id="tfQ" onclick="setTF('qtd')">QTD</button>
+      </div>
+      <select id="pfSel" style="display:none" onchange="onPFChange(this.value)">
+        <option value="all">All Portfolios</option>
+        <option value="PF1">Digital Transformation</option>
+        <option value="PF2">Cloud &amp; Infra</option>
+        <option value="PF3">Product Engineering</option>
+      </select>
+      <button class="btn btnp" onclick="openExport()"><i class="fa-regular fa-arrow-up-from-bracket"></i>Export</button>
+      <button class="btn" onclick="toast('Refreshing from ETL pipeline…')"><i class="fa-regular fa-rotate"></i></button>
+    </div>
+  </header>
+
+  <div id="content">
+
+<!-- ══ ORG OVERVIEW ══════════════════════════════════════════════ -->
+<div id="pg-org" class="pg act">
+  <div class="kg" id="orgKpis"></div>
+  <div class="pf-grid" id="pfCards"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch">
+        <div><div class="ct" id="orgRevCt">Revenue vs Cost</div><div class="cs" id="orgRevCs"></div></div>
+        <div class="leg"><span><span class="ld" style="background:#4d8ef0"></span>Revenue</span><span><span class="ld" style="background:#f04444"></span>Cost</span><span><span class="ld" style="background:#22c55e"></span>GP</span></div>
+      </div>
+      <div class="cw" style="height:220px"><canvas id="orgRevC" role="img" aria-label="Org revenue cost trend">Organisation revenue and cost.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">Gross Margin %</div><div class="cs" id="orgMgCs"></div></div></div>
+      <div class="cw" style="height:220px"><canvas id="orgMgC" role="img" aria-label="Org margin trend">Gross margin trend.</canvas></div>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="ch"><div><div class="ct">Revenue by Portfolio</div><div class="cs">QTD</div></div></div><div class="cw" style="height:170px"><canvas id="pfRevD" role="img" aria-label="Revenue by portfolio">Revenue by portfolio.</canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Hours by Portfolio</div><div class="cs">QTD</div></div></div><div class="cw" style="height:170px"><canvas id="pfHrsD" role="img" aria-label="Hours by portfolio">Hours by portfolio.</canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Project Status</div><div class="cs">All 12 projects</div></div></div><div class="cw" style="height:170px"><canvas id="statusD" role="img" aria-label="Project status">Project status.</canvas></div></div>
+  </div>
+</div>
+
+<!-- ══ P&L STATEMENT ══════════════════════════════════════════════ -->
+<div id="pg-pnl" class="pg">
+  <div class="st">Profit & Loss Statement</div>
+  <div class="sd">Org, portfolio and project P&L with weekly rolling view. All figures in USD.</div>
+  <div class="tabs" id="pnlTabs">
+    <div class="tab act" data-tp="pnl-org">Organisation</div>
+    <div class="tab" data-tp="pnl-pf">By Portfolio</div>
+    <div class="tab" data-tp="pnl-proj">By Project</div>
+    <div class="tab" data-tp="pnl-wk">Weekly P&L</div>
+  </div>
+  <div id="pnl-org" class="tp act"></div>
+  <div id="pnl-pf" class="tp"></div>
+  <div id="pnl-proj" class="tp"></div>
+  <div id="pnl-wk" class="tp"></div>
+</div>
+
+<!-- ══ TIME SERIES ══════════════════════════════════════════════ -->
+<div id="pg-ts" class="pg">
+  <div class="st">Time-Series Analytics</div>
+  <div class="sd">Day-wise and week-wise revenue, cost, margin, and effort — switchable per portfolio or org-wide.</div>
+  <div class="filters">
+    <div class="tf">
+      <button id="tsDBtn" class="act" onclick="setTSGran('day')">Day-wise</button>
+      <button id="tsWBtn" onclick="setTSGran('week')">Week-wise</button>
+    </div>
+    <select id="tsScopeSel" onchange="renderTS()">
+      <option value="all">All Projects (Org)</option>
+      <option value="PF1">Portfolio: Digital Transformation</option>
+      <option value="PF2">Portfolio: Cloud &amp; Infra</option>
+      <option value="PF3">Portfolio: Product Engineering</option>
+    </select>
+    <select id="tsMetSel" onchange="renderTS()">
+      <option value="rev">Revenue ($)</option>
+      <option value="cost">Cost ($)</option>
+      <option value="margin">Margin (%)</option>
+      <option value="hrs">Hours</option>
+    </select>
+  </div>
+  <div class="card" style="margin-bottom:11px;">
+    <div class="ch"><div><div class="ct" id="tsMainCt">Loading…</div><div class="cs" id="tsMainCs"></div></div></div>
+    <div class="cw" style="height:240px"><canvas id="tsMainC" role="img" aria-label="Time series main chart">Time series.</canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Portfolio Comparison — Weekly Revenue</div></div></div>
+      <div class="cw" style="height:210px"><canvas id="tsPFComp" role="img" aria-label="Portfolio weekly revenue comparison">Portfolio comparison.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct" id="tsHrsCt">Effort Hours</div></div></div>
+      <div class="cw" style="height:210px"><canvas id="tsHrsC" role="img" aria-label="Time series hours">Hours over time.</canvas></div>
+    </div>
+  </div>
+  <div class="card mt12">
+    <div class="ch">
+      <div><div class="ct">Day-by-Day Detail</div><div class="cs" id="tsTblCs">Last 30 days</div></div>
+      <select id="tsTblSel" onchange="renderTSTbl()">
+        <option value="all">All Projects</option>
+      </select>
+    </div>
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th>Date</th><th>Revenue</th><th>Cost</th><th>Gross Profit</th><th>Margin %</th><th>Hours</th><th>Rev/Hr</th></tr></thead><tbody id="tsTblBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══ PORTFOLIOS ══════════════════════════════════════════════ -->
+<div id="pg-portfolios" class="pg">
+  <div class="st">Portfolio Deep-Dive</div>
+  <div class="sd">Select a portfolio to see projects, financials, weekly trend, and revenue mix.</div>
+  <div class="tabs" id="pfTabsEl"></div>
+  <div id="pfPanes"></div>
+</div>
+
+<!-- ══ ALL PROJECTS ══════════════════════════════════════════════ -->
+<div id="pg-projs" class="pg">
+  <div class="st">All Projects Register</div>
+  <div class="sd">12 projects across 3 portfolios.</div>
+  <div class="filters">
+    <input type="text" id="projSearch" placeholder="Search project or client…" oninput="renderProjList()">
+    <select id="projStatusF" onchange="renderProjList()">
+      <option value="all">All Statuses</option>
+      <option>On Track</option><option>In Progress</option><option>At Risk</option><option>Over Budget</option>
+    </select>
+    <select id="projPFF" onchange="renderProjList()">
+      <option value="all">All Portfolios</option>
+      <option value="PF1">Digital Transformation</option>
+      <option value="PF2">Cloud &amp; Infra</option>
+      <option value="PF3">Product Engineering</option>
+    </select>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="proj-hdr">
+      <span>Project / Client</span><span>Portfolio</span><span>Type</span>
+      <span>QTD Rev</span><span>QTD Cost</span><span>Margin</span><span>Status</span>
+    </div>
+    <div id="projListEl"></div>
+  </div>
+</div>
+
+<!-- ══ PROJECT DRILL-DOWN ══════════════════════════════════════════════ -->
+<div id="pg-pdrilldown" class="pg">
+  <div class="filters">
+    <select id="pdSel" style="min-width:210px;" onchange="renderPD()"></select>
+    <div class="tf">
+      <button id="pdDBtn" class="act" onclick="setPDGran('day')">Daily</button>
+      <button id="pdWBtn" onclick="setPDGran('week')">Weekly</button>
+    </div>
+  </div>
+  <div class="kg" id="pdKpis"></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct" id="pdRevCt">Revenue vs Cost</div><div class="cs" id="pdRevCs"></div></div></div><div class="cw" style="height:210px"><canvas id="pdRevC" role="img" aria-label="Project revenue cost">Project revenue cost.</canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Effort Hours</div></div></div><div class="cw" style="height:210px"><canvas id="pdHrsC" role="img" aria-label="Project hours">Project hours.</canvas></div></div>
+  </div>
+  <div class="g2 mt12">
+    <div class="card"><div class="ch"><div><div class="ct">Cumulative Revenue vs Budget</div></div></div><div class="cw" style="height:190px"><canvas id="pdCumC" role="img" aria-label="Cumulative budget">Cumulative.</canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Margin % Over Time</div></div></div><div class="cw" style="height:190px"><canvas id="pdMgC" role="img" aria-label="Project margin">Margin.</canvas></div></div>
+  </div>
+  <div class="card mt12">
+    <div class="ch"><div class="ct" id="pdTblCt">Daily Detail</div></div>
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th>Period</th><th>Hours</th><th>Revenue</th><th>Cost</th><th>Gross Profit</th><th>Margin %</th><th>Cumul. Rev</th></tr></thead><tbody id="pdTblBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══ TEAM ══════════════════════════════════════════════ -->
+<div id="pg-team" class="pg">
+  <div class="st">Team Utilization</div>
+  <div class="sd">Weekly utilization, cost, and revenue per team member across all projects.</div>
+  <div class="filters">
+    <select id="teamEmpSel" style="min-width:200px;" onchange="renderTeamDetail()"></select>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct" id="tmRevCt">Weekly Revenue & Cost</div><div class="cs" id="tmRevCs"></div></div></div><div class="cw" style="height:210px"><canvas id="tmRevC" role="img" aria-label="Team weekly revenue cost">Team revenue cost.</canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct" id="tmUtCt">Weekly Utilization %</div></div></div><div class="cw" style="height:210px"><canvas id="tmUtC" role="img" aria-label="Team utilization">Utilization.</canvas></div></div>
+  </div>
+  <div class="card mt12">
+    <div class="ch"><div class="ct">All Members — QTD Summary</div></div>
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th>Employee</th><th>Role</th><th>Total Hrs</th><th>Avg Util%</th><th>Total Cost</th><th>Total Rev</th><th>Margin</th><th>Projects</th></tr></thead><tbody id="teamSummEl"></tbody></table></div>
+  </div>
+  <div class="card mt12">
+    <div class="ch"><div class="ct" id="tmWkCt">Weekly Detail</div></div>
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th>Week</th><th>Hours</th><th>Util %</th><th>Cost</th><th>Revenue</th><th>Margin %</th></tr></thead><tbody id="tmWkEl"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══ ALLOCATION MATRIX ══════════════════════════════════════════════ -->
+<div id="pg-alloc" class="pg">
+  <div class="st">Allocation Matrix</div>
+  <div class="sd">10 members × 12 projects — allocation % and estimated weekly hours per cell.</div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:11px 15px;border-bottom:1px solid var(--bdr);" class="leg">
+      <span><span class="ld" style="background:var(--grn)"></span>≥30% alloc</span>
+      <span><span class="ld" style="background:var(--blue)"></span>20–29%</span>
+      <span><span class="ld" style="background:var(--amb)"></span>&lt;20%</span>
+      <span><span class="ld" style="background:var(--red)"></span>&gt;100% total</span>
+    </div>
+    <div class="tbl-wrap"><table id="allocTbl" style="border-collapse:collapse;font-size:11px;width:100%;min-width:900px;"></table></div>
+  </div>
+</div>
+
+<!-- ══ BILLING ══════════════════════════════════════════════ -->
+<div id="pg-billing" class="pg">
+  <div class="st">Billing & Cost Analytics</div>
+  <div class="sd">Contract value, billed revenue, leakage, and margin per project.</div>
+  <div class="kg" id="billKpis"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div><div class="ct">Billing Target vs Actual</div><div class="cs">QTD · $K</div></div></div>
+      <div class="leg"><span><span class="ld" style="background:#2563d4"></span>Target</span><span><span class="ld" style="background:#22c55e"></span>Actual</span></div>
+      <div class="cw" style="height:240px"><canvas id="billBarC" role="img" aria-label="Billing target vs actual">Billing comparison.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><div class="ct">Revenue Leakage by Project</div></div></div>
+      <div class="cw" style="height:240px"><canvas id="leakC" role="img" aria-label="Leakage by project">Revenue leakage.</canvas></div>
+    </div>
+  </div>
+  <div class="card mt12">
+    <div class="ch"><div class="ct">Full Billing Register</div></div>
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th>Project</th><th>Portfolio</th><th>Type</th><th>Contract $</th><th>QTD Target</th><th>QTD Billed</th><th>Leakage</th><th>QTD Cost</th><th>GP</th><th>Margin</th><th>CPI</th></tr></thead><tbody id="billBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ══ FORECAST ══════════════════════════════════════════════ -->
+<div id="pg-forecast" class="pg">
+  <div class="st">Forecast & Risk Intelligence</div>
+  <div class="sd">Budget burn forecast, SPI/CPI signals, AI risk alerts, and project health scores.</div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div><div class="ct">Budget Burn Forecast — Org Level</div><div class="cs">Cumulative actual vs projected vs budget cap</div></div></div><div class="cw" style="height:210px"><canvas id="fcBurnC" role="img" aria-label="Budget burn forecast">Budget burn.</canvas></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">SPI vs CPI — All 12 Projects</div><div class="cs">≥1 = healthy · bubble = project</div></div></div><div class="cw" style="height:210px"><canvas id="fcSpiC" role="img" aria-label="SPI CPI scatter">SPI CPI scatter.</canvas></div></div>
+  </div>
+  <div class="card mt12"><div class="ch"><div class="ct">AI Agent Risk Signals</div></div><div id="riskEl"></div></div>
+  <div class="card mt12">
+    <div class="ch"><div><div class="ct">Project Health Scores</div><div class="cs">Composite: SPI + CPI + variance</div></div></div>
+    <div class="cw" style="height:230px"><canvas id="fcHlthC" role="img" aria-label="Health scores">Health scores.</canvas></div>
+  </div>
+</div>
+
+
+<!-- ══ RECOMMENDATION ENGINE ══════════════════════════════════════════════ -->
+<div id="pg-reco" class="pg">
+
+  <div class="exec-brief">
+    <div class="exec-brief-title"><i class="fa-solid fa-brain" style="margin-right:7px"></i>Executive Intelligence Brief</div>
+    <div class="exec-brief-body" id="recoBriefText">Loading portfolio intelligence…</div>
+    <div style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <button class="ai-gen-btn" id="regenBriefBtn" onclick="regenBrief()">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>Regenerate with AI
+      </button>
+      <button class="ai-gen-btn" id="deepDiveBtn" onclick="deepDiveAll()" style="background:linear-gradient(135deg,#0f6e56,var(--teal))">
+        <i class="fa-solid fa-microscope"></i>Deep-Dive All Critical Gaps
+      </button>
+      <select id="recoCtxSel" onchange="renderRecoPage()" style="font-size:11.5px">
+        <option value="all">All Portfolios</option>
+        <option value="PF1">Digital Transformation</option>
+        <option value="PF2">Cloud &amp; Infra</option>
+        <option value="PF3">Product Engineering</option>
+      </select>
+      <span id="recoAiStatus" style="font-size:10.5px;color:var(--tx3);font-family:var(--mono)"></span>
+    </div>
+  </div>
+
+  <div class="kg" id="recoKpis"></div>
+
+  <div class="reco-tabs" id="recoTabsEl">
+    <div class="reco-tab act" data-rt="critical">Critical Gaps</div>
+    <div class="reco-tab" data-rt="financial">Financial</div>
+    <div class="reco-tab" data-rt="delivery">Delivery</div>
+    <div class="reco-tab" data-rt="resource">Resources</div>
+    <div class="reco-tab" data-rt="opportunity">Opportunities</div>
+    <div class="reco-tab" data-rt="all">All</div>
+  </div>
+
+  <div id="recoCardsEl" class="reco-grid"></div>
+
+</div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- EXPORT MODAL -->
+<div class="modal-ov" id="expMod">
+  <div class="modal">
+    <div style="font-family:var(--disp);font-size:17px;margin-bottom:4px;">Export Report</div>
+    <div style="font-size:11px;color:var(--tx3);margin-bottom:14px;">Export current view with all data.</div>
+    <div class="exp-opt" onclick="doExport('PDF')"><div class="exp-ico" style="background:var(--red-d)"><i class="fa-regular fa-file-pdf" style="color:var(--red)"></i></div><div><div style="font-size:12.5px;font-weight:500">PDF Report</div><div style="font-size:10px;color:var(--tx3)">Print-ready full dashboard</div></div></div>
+    <div class="exp-opt" onclick="doExport('CSV')"><div class="exp-ico" style="background:var(--grn-d)"><i class="fa-regular fa-file-csv" style="color:var(--grn)"></i></div><div><div style="font-size:12.5px;font-weight:500">CSV Data</div><div style="font-size:10px;color:var(--tx3)">Raw metrics export</div></div></div>
+    <div class="exp-opt" onclick="doExport('Excel')"><div class="exp-ico" style="background:var(--teal-d)"><i class="fa-regular fa-file-excel" style="color:var(--teal)"></i></div><div><div style="font-size:12.5px;font-weight:500">Excel Workbook</div><div style="font-size:10px;color:var(--tx3)">Multi-sheet P&L workbook</div></div></div>
+    <div class="exp-opt" onclick="doExport('Power BI')"><div class="exp-ico" style="background:var(--amb-d)"><i class="fa-brands fa-microsoft" style="color:var(--amb)"></i></div><div><div style="font-size:12.5px;font-weight:500">Power BI Dataset</div><div style="font-size:10px;color:var(--tx3)">Direct PBI import</div></div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button class="btn" onclick="closeExport()">Cancel</button></div>
+  </div>
+</div>
+
+<script>
+/* ═══ DATA ═══════════════════════════════════════════════════ */
+const D = {"portfolios":[{"id":"PF1","name":"Digital Transformation","color":"#4d8ef0","bg":"#0d1f3c","qtdRev":200570,"qtdCost":142653,"qtdHrs":2226.4,"qtdMargin":28.9,"qtdGP":57917,"projectCount":4},{"id":"PF2","name":"Cloud & Infrastructure","color":"#2dd4bf","bg":"#0a2420","qtdRev":173230,"qtdCost":122579,"qtdHrs":1705.2,"qtdMargin":29.2,"qtdGP":50651,"projectCount":4},{"id":"PF3","name":"Product Engineering","color":"#a78bfa","bg":"#1a0d3d","qtdRev":156138,"qtdCost":111196,"qtdHrs":1686.2,"qtdMargin":28.8,"qtdGP":44942,"projectCount":4}],"projects":[{"id":"P01","portfolio":"PF1","name":"Project Alpha","client":"TechCorp Ltd","pm":"Sophie M\u00fcller","type":"Fixed Price","status":"In Progress","start":"2025-01-06","end":"2025-09-30","contractVal":1200000,"estimatedCost":820000,"estimatedHrs":9600},{"id":"P02","portfolio":"PF1","name":"Project Nexus","client":"FinEdge Capital","pm":"Sophie M\u00fcller","type":"T&M","status":"At Risk","start":"2025-02-03","end":"2025-12-31","contractVal":2100000,"estimatedCost":1450000,"estimatedHrs":16800},{"id":"P03","portfolio":"PF1","name":"Project Lyra","client":"EduPlatform Inc","pm":"James Davidson","type":"Retainer","status":"On Track","start":"2025-01-06","end":"2025-06-30","contractVal":480000,"estimatedCost":310000,"estimatedHrs":3200},{"id":"P04","portfolio":"PF1","name":"Project Cygnus","client":"MediaStream Co","pm":"Sophie M\u00fcller","type":"Fixed Price","status":"On Track","start":"2025-03-03","end":"2026-01-31","contractVal":750000,"estimatedCost":510000,"estimatedHrs":6000},{"id":"P05","portfolio":"PF2","name":"Project Orion","client":"GlobalRetail Ltd","pm":"Anita Mehrotra","type":"T&M","status":"In Progress","start":"2025-02-03","end":"2025-11-30","contractVal":960000,"estimatedCost":660000,"estimatedHrs":7200},{"id":"P06","portfolio":"PF2","name":"Project Sirius","client":"AutoDrive Motors","pm":"Anita Mehrotra","type":"Fixed Price","status":"In Progress","start":"2025-01-06","end":"2025-10-31","contractVal":1800000,"estimatedCost":1200000,"estimatedHrs":14400},{"id":"P07","portfolio":"PF2","name":"Project Vega","client":"HealthSys Group","pm":"Raj Narayan","type":"Retainer","status":"Over Budget","start":"2025-01-06","end":"2025-07-31","contractVal":620000,"estimatedCost":430000,"estimatedHrs":4800},{"id":"P08","portfolio":"PF2","name":"Project Draco","client":"EnergyGrid Pvt","pm":"Raj Narayan","type":"Fixed Price","status":"On Track","start":"2025-04-01","end":"2026-03-31","contractVal":1400000,"estimatedCost":960000,"estimatedHrs":11200},{"id":"P09","portfolio":"PF3","name":"Project Perseus","client":"RetailNXT Corp","pm":"Mark Loughran","type":"T&M","status":"On Track","start":"2025-02-03","end":"2025-12-31","contractVal":880000,"estimatedCost":600000,"estimatedHrs":7680},{"id":"P10","portfolio":"PF3","name":"Project Hydra","client":"InsureLink Ltd","pm":"Lisa Chen","type":"Fixed Price","status":"At Risk","start":"2025-03-03","end":"2025-11-30","contractVal":1100000,"estimatedCost":740000,"estimatedHrs":9600},{"id":"P11","portfolio":"PF3","name":"Project Aquila","client":"LogiTrack Systems","pm":"Ravi Santhosh","type":"Retainer","status":"In Progress","start":"2025-01-06","end":"2025-09-30","contractVal":720000,"estimatedCost":490000,"estimatedHrs":6400},{"id":"P12","portfolio":"PF3","name":"Project Taurus","client":"UrbanBuild Inc","pm":"David Okafor","type":"T&M","status":"On Track","start":"2025-04-01","end":"2026-06-30","contractVal":1650000,"estimatedCost":1100000,"estimatedHrs":15200}],"team":[{"id":"E01","name":"James Davidson","role":"Lead Developer","dept":"Engineering","billRate":120,"costRate":75},{"id":"E02","name":"Sara Reinholt","role":"Sr. Backend Engineer","dept":"Engineering","billRate":95,"costRate":60},{"id":"E03","name":"Priya Krishnamurthy","role":"UX Designer","dept":"Design","billRate":85,"costRate":55},{"id":"E04","name":"Mark Loughran","role":"QA Engineer","dept":"Quality","billRate":80,"costRate":52},{"id":"E05","name":"Anita Mehrotra","role":"DevOps Engineer","dept":"Infra","billRate":110,"costRate":70},{"id":"E06","name":"Raj Narayan","role":"Solution Architect","dept":"Architecture","billRate":150,"costRate":95},{"id":"E07","name":"Lisa Chen","role":"Frontend Engineer","dept":"Engineering","billRate":88,"costRate":58},{"id":"E08","name":"Ravi Santhosh","role":"Data Engineer","dept":"Data","billRate":105,"costRate":68},{"id":"E09","name":"Sophie M\u00fcller","role":"Project Manager","dept":"PMO","billRate":100,"costRate":65},{"id":"E10","name":"David Okafor","role":"Security Engineer","dept":"Security","billRate":115,"costRate":72}],"alloc":{"E01":{"P01":30,"P02":30,"P06":20,"P09":20},"E02":{"P02":60,"P05":20,"P10":20},"E03":{"P01":30,"P04":20,"P09":30,"P11":20},"E04":{"P01":25,"P02":25,"P07":25,"P10":25},"E05":{"P05":30,"P06":40,"P08":30},"E06":{"P02":20,"P06":20,"P08":30,"P12":30},"E07":{"P01":25,"P04":25,"P09":25,"P11":25},"E08":{"P05":40,"P10":30,"P11":30},"E09":{"P01":25,"P02":25,"P07":25,"P04":25},"E10":{"P02":30,"P07":25,"P10":25,"P12":20}},"weeks":["Apr 07","Apr 14","Apr 21","Apr 28","May 05","May 12","May 19","May 26","Jun 02","Jun 09","Jun 16","Jun 23","Jun 30"],"days":["Jun 01","Jun 02","Jun 03","Jun 04","Jun 05","Jun 06","Jun 07","Jun 08","Jun 09","Jun 10","Jun 11","Jun 12","Jun 13","Jun 14","Jun 15","Jun 16","Jun 17","Jun 18","Jun 19","Jun 20","Jun 21","Jun 22","Jun 23","Jun 24","Jun 25","Jun 26","Jun 27","Jun 28","Jun 29","Jun 30"],"projWeekly":{"P01":{"hrs":[53.0,57.4,57.1,61.6,58.5,58.9,57.1,59.0,60.0,60.9,61.5,60.2,65.6],"cost":[3243,3501,3528,3782,3573,3604,3479,3618,3692,3711,3763,3685,4056],"rev":[4534,4890,4941,5294,4999,5037,4855,5056,5159,5179,5253,5150,5674]},"P02":{"hrs":[75.7,82.0,75.6,80.4,86.7,83.7,82.1,76.9,80.8,82.4,86.0,82.9,88.2],"cost":[5150,5544,5141,5433,5834,5694,5605,5218,5472,5576,5770,5658,5962],"rev":[7317,7869,7296,7717,8284,8091,7961,7412,7765,7909,8194,8035,8466]},"P03":{"hrs":[0,0,0,0,0,0,0,0,0,0,0,0,0],"cost":[0,0,0,0,0,0,0,0,0,0,0,0,0],"rev":[0,0,0,0,0,0,0,0,0,0,0,0,0]},"P04":{"hrs":[28.4,29.3,27.8,33.5,28.6,26.3,31.1,32.2,34.8,27.6,29.5,29.2,33.9],"cost":[1690,1760,1663,1990,1707,1566,1843,1924,2066,1652,1756,1734,2010],"rev":[2332,2429,2295,2745,2356,2161,2543,2655,2850,2278,2423,2392,2774]},"P05":{"hrs":[35.9,31.8,33.8,36.8,40.1,39.5,38.1,40.3,41.8,38.6,38.7,39.8,40.7],"cost":[2410,2105,2261,2461,2687,2646,2535,2708,2803,2581,2574,2649,2694],"rev":[3384,2961,3175,3459,3776,3718,3563,3803,3936,3626,3621,3726,3789]},"P06":{"hrs":[33.5,33.2,30.2,31.6,34.6,34.4,40.1,31.4,38.0,35.6,37.0,37.5,34.7],"cost":[2592,2562,2346,2454,2665,2631,3091,2406,2932,2782,2859,2898,2720],"rev":[3690,3647,3335,3489,3789,3741,4396,3426,4173,3960,4070,4125,3872]},"P07":{"hrs":[29.2,29.1,28.9,31.1,32.8,33.8,33.0,33.2,32.0,32.1,33.4,35.0,32.1],"cost":[1842,1818,1800,1976,2085,2148,2066,2124,2039,2020,2103,2170,2043],"rev":[2588,2550,2528,2775,2928,3017,2901,2988,2871,2840,2957,3038,2871]},"P08":{"hrs":[23.4,22.5,25.9,24.4,24.6,29.5,27.3,28.0,28.1,28.0,27.6,27.4,25.1],"cost":[1926,1872,2168,1973,2022,2445,2284,2310,2322,2292,2337,2260,2082],"rev":[2731,2656,3075,2797,2867,3468,3239,3276,3293,3251,3316,3206,2953]},"P09":{"hrs":[31.0,31.4,29.9,32.1,30.1,31.9,32.4,31.9,35.9,29.3,32.8,33.7,36.7],"cost":[1928,1918,1841,1980,1851,1977,2035,1968,2236,1833,2059,2072,2234],"rev":[2700,2683,2579,2773,2589,2767,2856,2758,3139,2572,2887,2900,3119]},"P10":{"hrs":[39.4,41.9,38.9,40.2,40.1,43.3,43.7,44.4,44.8,42.1,45.2,47.9,48.4],"cost":[2489,2665,2478,2533,2513,2731,2767,2835,2804,2646,2861,3047,3069],"rev":[3509,3753,3496,3567,3539,3844,3897,3995,3950,3727,4029,4293,4323]},"P11":{"hrs":[31.0,29.6,32.9,32.1,34.9,35.0,31.9,32.5,33.6,33.5,38.9,36.9,34.3],"cost":[1884,1825,2002,1956,2135,2140,1963,1982,2053,2067,2389,2255,2097],"rev":[2604,2523,2765,2704,2950,2957,2714,2739,2838,2857,3303,3116,2900]},"P12":{"hrs":[20.0,17.7,17.8,24.1,16.8,18.5,22.1,20.3,21.6,24.1,24.9,19.3,22.5],"cost":[1732,1507,1498,2066,1449,1583,1895,1724,1854,2069,2138,1633,1930],"rev":[2470,2150,2138,2948,2066,2258,2703,2460,2645,2951,3050,2331,2754]}},"projDaily":{"P01":{"hrs":[9.9,9.9,11.1,11.5,10.9,11.7,12.0,11.2,11.3,10.4,11.2,11.9,10.4,10.7,12.1,10.7,10.4,11.0,9.9,11.0,10.5,10.1,11.9,10.2,11.1,10.4,10.5,11.5,11.0,12.1],"cost":[596,599,666,690,668,718,732,682,690,638,688,723,636,661,749,655,630,678,602,654,648,608,720,626,693,630,660,714,680,753],"rev":[831,837,928,960,934,1004,1023,954,963,890,964,1007,888,924,1048,917,879,949,840,910,905,849,1003,876,969,881,926,997,951,1052]},"P02":{"hrs":[15.7,14.9,15.5,13.0,13.1,12.4,16.6,16.2,15.0,13.7,15.6,12.0,15.3,15.3,13.9,14.8,14.7,17.5,13.5,12.9,15.1,14.7,14.7,15.3,14.5,15.6,15.4,13.4,13.7,16.2],"cost":[1073,990,1059,896,879,838,1121,1104,1008,952,1057,787,1015,1021,952,996,966,1171,916,888,1025,976,996,1029,963,1031,1038,932,940,1100],"rev":[1524,1404,1505,1276,1248,1188,1593,1570,1431,1352,1503,1116,1441,1449,1350,1415,1372,1664,1300,1259,1458,1386,1413,1461,1366,1464,1472,1323,1335,1563]},"P03":{"hrs":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"cost":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"rev":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"P04":{"hrs":[4.2,5.9,5.4,6.5,5.6,7.8,5.4,6.0,5.4,5.7,4.5,5.7,4.1,6.3,5.8,5.8,6.0,5.8,5.4,5.5,6.2,4.8,5.0,6.6,6.6,5.1,5.5,5.6,5.5,5.5],"cost":[255,349,323,387,334,469,320,357,321,335,269,340,247,375,342,345,362,348,321,330,368,288,297,390,390,302,324,332,332,333],"rev":[351,481,446,535,462,648,441,492,443,462,371,470,341,517,472,476,500,480,443,454,507,396,410,537,537,416,447,458,459,460]},"P05":{"hrs":[8.6,7.1,7.3,7.8,7.9,7.1,6.4,8.5,7.8,7.1,6.7,8.2,8.8,7.9,7.4,6.7,7.4,7.9,8.4,6.5,8.4,6.8,7.0,6.9,6.0,7.5,7.5,7.0,5.8,8.1],"cost":[577,474,490,524,527,473,431,566,526,475,450,547,588,532,493,444,493,527,562,439,562,448,469,456,401,506,503,468,390,546],"rev":[811,665,687,736,740,665,605,796,739,667,631,768,825,746,692,625,693,741,790,616,790,630,658,642,564,711,707,659,548,767]},"P06":{"hrs":[6.0,6.8,6.9,6.5,6.3,7.5,6.1,6.3,6.2,6.3,6.7,7.0,6.5,5.2,6.8,7.8,6.8,7.0,5.5,6.2,7.3,6.7,6.9,5.4,6.6,6.2,6.4,7.0,5.6,6.9],"cost":[463,529,532,508,488,590,466,489,474,500,516,542,508,416,530,607,524,550,420,484,571,517,521,434,509,484,486,545,435,528],"rev":[659,752,756,724,694,840,663,696,674,712,734,770,722,592,753,864,745,782,598,689,813,735,741,620,724,688,691,776,619,752]},"P07":{"hrs":[5.9,5.9,5.7,6.8,5.3,6.2,7.2,5.8,6.3,4.9,6.0,4.9,5.9,5.4,5.7,4.3,6.3,5.6,6.2,5.2,6.0,5.3,5.9,5.5,6.0,6.3,5.9,6.3,6.2,6.3],"cost":[381,363,354,424,335,388,448,367,398,309,380,310,374,336,366,276,390,358,393,332,381,331,366,352,377,402,364,393,389,400],"rev":[536,507,497,596,471,543,628,513,558,435,536,434,526,470,517,388,547,504,552,467,537,463,514,494,531,567,509,552,546,561]},"P08":{"hrs":[4.7,5.4,5.4,5.4,6.0,5.0,4.7,4.1,6.2,4.0,5.5,4.8,5.6,4.7,5.2,5.3,5.1,5.1,4.5,4.2,4.9,5.2,6.1,5.0,5.1,5.7,4.7,4.3,5.3,5.4],"cost":[394,463,438,453,490,405,396,352,506,330,458,406,467,382,432,448,422,412,375,332,416,426,507,428,420,484,396,341,448,458],"rev":[559,657,621,643,695,574,562,500,718,468,649,576,662,541,612,636,598,584,532,470,590,605,719,607,595,687,562,483,636,650]},"P09":{"hrs":[6.4,6.7,5.5,6.7,6.3,5.9,5.4,6.6,5.3,6.5,4.2,5.5,6.5,6.0,7.0,5.3,5.5,6.1,6.4,6.0,6.6,4.3,5.6,6.4,5.4,5.9,6.4,6.0,5.0,6.2],"cost":[386,409,339,419,379,362,330,406,329,401,256,338,399,365,431,314,339,374,402,367,401,264,346,393,332,368,395,372,313,379],"rev":[537,572,474,588,529,507,462,568,461,562,357,471,557,511,604,436,474,523,562,513,559,370,484,548,464,517,553,521,440,530]},"P10":{"hrs":[6.7,7.6,8.6,8.1,9.1,8.3,7.0,7.6,6.8,8.0,8.8,8.4,8.9,7.8,7.2,8.0,7.9,10.1,8.1,8.1,6.5,6.6,6.4,7.6,7.2,7.5,8.1,8.2,6.7,8.1],"cost":[438,480,548,508,582,523,439,480,430,490,552,531,551,490,460,502,512,647,515,514,421,424,402,467,457,480,510,516,422,518],"rev":[619,673,774,716,821,737,618,677,605,688,778,749,773,688,648,706,722,910,726,725,596,594,566,656,644,677,719,726,594,732]},"P11":{"hrs":[5.1,6.0,5.5,5.3,6.7,7.8,5.9,5.2,6.2,6.3,6.3,7.6,7.7,5.7,5.3,6.0,7.1,5.8,6.0,6.3,6.3,6.3,5.5,6.2,6.2,6.7,6.1,6.3,6.1,6.1],"cost":[310,364,332,320,412,481,367,315,381,379,385,460,483,348,321,371,442,354,366,378,385,386,339,384,385,410,370,389,376,374],"rev":[428,502,459,442,570,666,509,436,526,524,531,635,669,481,444,514,612,490,506,523,532,534,469,530,533,566,511,538,520,517]},"P12":{"hrs":[4.0,3.2,4.0,5.0,3.2,4.2,3.8,3.0,3.1,3.7,3.2,4.1,3.6,3.8,2.9,4.7,4.6,4.7,3.9,5.0,2.9,4.0,3.8,3.1,4.0,4.1,4.5,3.2,4.0,3.6],"cost":[339,276,350,436,267,367,326,250,260,308,270,350,305,331,246,403,398,396,329,438,250,327,324,269,346,348,382,279,332,289],"rev":[483,394,499,621,382,523,466,358,371,440,385,500,436,472,351,575,567,565,470,625,357,468,463,384,493,497,544,397,474,414]}},"pfWeekly":{"PF1":{"rev":[14183,15188,14532,15756,15639,15289,15359,15123,15774,15366,15870,15577,16914],"cost":[10083,10805,10332,11205,11114,10864,10927,10760,11230,10939,11289,11077,12028],"margin":[28.9,28.9,28.9,28.9,28.9,28.9,28.9,28.9,28.8,28.8,28.9,28.9,28.9],"hrs":[157.1,168.7,160.5,175.5,173.8,168.9,170.3,168.1,175.6,170.9,177.0,172.3,187.7]},"PF2":{"rev":[12393,11814,12113,12520,13360,13944,14099,13493,14273,13677,13964,14095,13485],"cost":[8770,8357,8575,8864,9459,9870,9976,9548,10096,9675,9873,9977,9539],"margin":[29.2,29.3,29.2,29.2,29.2,29.2,29.2,29.2,29.3,29.3,29.3,29.2,29.3],"hrs":[122.0,116.6,118.8,123.9,132.1,137.2,138.5,132.9,139.9,134.3,136.7,139.7,132.6]},"PF3":{"rev":[11283,11109,10978,11992,11144,11826,12170,11952,12572,12107,13269,12640,13096],"cost":[8033,7915,7819,8535,7948,8431,8660,8509,8947,8615,9447,9007,9330],"margin":[28.8,28.8,28.8,28.8,28.7,28.7,28.8,28.8,28.8,28.8,28.8,28.7,28.8],"hrs":[121.4,120.6,119.5,128.5,121.9,128.7,130.1,129.1,135.9,129.0,141.8,137.8,141.9]}},"orgDaily":{"rev":[7338,7444,7646,7837,7546,7895,7570,7560,7489,7200,7439,7496,7840,7391,7491,7552,7709,8192,7319,7251,7644,7030,7440,7355,7420,7671,7641,7430,7122,7998],"cost":[5212,5296,5431,5565,5361,5614,5376,5368,5323,5117,5281,5334,5573,5257,5322,5361,5478,5815,5201,5156,5428,4995,5287,5228,5273,5445,5428,5281,5057,5678],"margin":[29.0,28.9,29.0,29.0,29.0,28.9,29.0,29.0,28.9,28.9,29.0,28.8,28.9,28.9,29.0,29.0,28.9,29.0,28.9,28.9,29.0,28.9,28.9,28.9,28.9,29.0,29.0,28.9,29.0,29.0],"hrs":[77.2,79.4,80.9,82.6,80.4,83.9,80.5,80.5,79.6,76.6,78.7,80.1,83.3,78.8,79.3,79.4,81.8,86.6,77.8,76.9,80.7,74.8,78.8,78.2,78.7,81.0,81.0,78.8,74.9,84.5]},"empWeekly":{"E01":{"hrs":[40.8,38.8,43.7,42.1,45.4,44.1,43.1,44.9,43.9,42.9,45.4,43.5,48.4],"util":[102.0,97.0,109.2,105.2,113.5,110.2,107.8,112.2,109.8,107.3,113.5,108.7,121.0],"cost":[3060,2910,3278,3158,3405,3308,3232,3368,3292,3218,3405,3262,3630],"rev":[4406,4190,4720,4547,4903,4763,4655,4849,4741,4633,4903,4698,5227],"margin":[30.6,30.6,30.6,30.6,30.6,30.6,30.6,30.6,30.6,30.6,30.6,30.6,30.6]},"E02":{"hrs":[36.0,37.6,46.0,40.6,46.9,39.6,47.3,38.3,39.0,47.7,47.1,47.9,47.8],"util":[90.0,94.0,115.0,101.5,117.2,99.0,118.3,95.7,97.5,119.2,117.7,119.8,119.5],"cost":[2160,2256,2760,2436,2814,2376,2838,2298,2340,2862,2826,2874,2868],"rev":[3078,3215,3933,3471,4010,3386,4044,3275,3334,4078,4027,4095,4087],"margin":[29.8,29.8,29.8,29.8,29.8,29.8,29.8,29.8,29.8,29.8,29.8,29.8,29.8]},"E03":{"hrs":[39.1,38.2,40.2,43.0,41.1,45.0,45.7,45.9,46.3,51.2,45.3,49.4,50.0],"util":[97.8,95.5,100.5,107.5,102.8,112.5,114.2,114.8,115.8,128.0,113.2,123.5,125.0],"cost":[2150,2101,2211,2365,2260,2475,2514,2524,2546,2816,2492,2717,2750],"rev":[2991,2922,3075,3290,3144,3442,3496,3511,3542,3917,3465,3779,3825],"margin":[28.1,28.1,28.1,28.1,28.1,28.1,28.1,28.1,28.1,28.1,28.1,28.1,28.1]},"E04":{"hrs":[41.3,36.5,41.4,46.0,41.6,43.2,44.1,46.6,44.9,45.9,44.7,47.6,44.6],"util":[103.2,91.2,103.5,115.0,104.0,108.0,110.2,116.5,112.2,114.8,111.8,119.0,111.5],"cost":[2148,1898,2153,2392,2163,2246,2293,2423,2335,2387,2324,2475,2319],"rev":[2974,2628,2981,3312,2995,3110,3175,3355,3233,3305,3218,3427,3211],"margin":[27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8]},"E05":{"hrs":[43.4,38.8,38.1,42.8,44.9,41.6,46.1,42.8,43.7,46.4,46.4,46.2,46.5],"util":[108.5,97.0,95.2,107.0,112.2,104.0,115.2,107.0,109.2,116.0,116.0,115.5,116.3],"cost":[3038,2716,2667,2996,3143,2912,3227,2996,3059,3248,3248,3234,3255],"rev":[4297,3841,3772,4237,4445,4118,4564,4237,4326,4594,4594,4574,4604],"margin":[29.3,29.3,29.3,29.3,29.3,29.3,29.3,29.3,29.3,29.3,29.3,29.3,29.3]},"E06":{"hrs":[44.2,41.1,40.5,40.7,44.3,46.1,43.6,43.1,42.2,41.8,47.4,49.8,44.9],"util":[110.5,102.8,101.2,101.8,110.8,115.3,109.0,107.7,105.5,104.5,118.5,124.5,112.2],"cost":[4199,3904,3848,3866,4208,4380,4142,4094,4009,3971,4503,4731,4266],"rev":[5967,5548,5468,5494,5980,6224,5886,5818,5697,5643,6399,6723,6062],"margin":[29.6,29.6,29.6,29.6,29.6,29.6,29.6,29.6,29.6,29.6,29.6,29.6,29.6]},"E07":{"hrs":[38.4,41.2,38.4,41.6,39.9,41.5,45.8,43.1,44.6,44.1,45.0,46.5,48.8],"util":[96.0,103.0,96.0,104.0,99.8,103.8,114.5,107.8,111.5,110.2,112.5,116.3,122.0],"cost":[2227,2390,2227,2413,2314,2407,2656,2500,2587,2558,2610,2697,2830],"rev":[3041,3263,3041,3295,3160,3287,3627,3414,3532,3493,3564,3683,3865],"margin":[26.8,26.8,26.8,26.8,26.8,26.8,26.8,26.8,26.8,26.8,26.8,26.8,26.8]},"E08":{"hrs":[39.3,36.2,44.9,41.6,43.6,40.4,41.3,42.6,40.5,47.2,43.3,41.3,42.5],"util":[98.2,90.5,112.2,104.0,109.0,101.0,103.2,106.5,101.2,118.0,108.2,103.2,106.2],"cost":[2672,2462,3053,2829,2965,2747,2808,2897,2754,3210,2944,2808,2890],"rev":[3714,3421,4243,3931,4120,3818,3903,4026,3827,4460,4092,3903,4016],"margin":[28.0,28.0,28.0,28.0,28.0,28.0,28.0,28.0,28.0,28.0,28.0,28.0,28.0]},"E09":{"hrs":[37.1,40.2,41.8,38.4,40.4,43.0,38.5,42.6,43.7,45.0,42.0,43.6,47.4],"util":[92.7,100.5,104.5,96.0,101.0,107.5,96.2,106.5,109.2,112.5,105.0,109.0,118.5],"cost":[2412,2613,2717,2496,2626,2795,2502,2769,2840,2925,2730,2834,3081],"rev":[3339,3618,3762,3456,3636,3870,3465,3834,3933,4050,3780,3924,4266],"margin":[27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8,27.8]},"E10":{"hrs":[41.3,42.6,42.0,38.7,40.3,45.0,46.5,43.8,41.9,44.4,47.8,40.3,45.4],"util":[103.3,106.5,105.0,96.8,100.7,112.5,116.3,109.5,104.8,111.0,119.5,100.7,113.5],"cost":[2974,3067,3024,2786,2902,3240,3348,3154,3017,3197,3442,2902,3269],"rev":[4275,4409,4347,4005,4171,4658,4813,4533,4337,4595,4947,4171,4699],"margin":[30.4,30.4,30.4,30.4,30.4,30.4,30.4,30.4,30.4,30.4,30.4,30.4,30.4]}},"projKpi":{"P01":{"totalRevQTD":66021,"totalCostQTD":47235,"totalHrsQTD":770.8,"marginPct":28.5,"effortVariance":-67.9,"costVariance":-77.0,"spi":1.0,"cpi":1.05,"healthScore":53,"completionPct":88},"P02":{"totalRevQTD":102316,"totalCostQTD":72057,"totalHrsQTD":1063.4,"marginPct":29.6,"effortVariance":-74.7,"costVariance":-80.1,"spi":1.05,"cpi":0.91,"healthScore":50,"completionPct":51},"P03":{"totalRevQTD":0,"totalCostQTD":0,"totalHrsQTD":0,"marginPct":0,"effortVariance":-100.0,"costVariance":-100.0,"spi":0.8,"cpi":0.83,"healthScore":41,"completionPct":36},"P04":{"totalRevQTD":32233,"totalCostQTD":23361,"totalHrsQTD":392.2,"marginPct":27.5,"effortVariance":-73.9,"costVariance":-81.7,"spi":0.99,"cpi":0.87,"healthScore":43,"completionPct":82},"P05":{"totalRevQTD":46537,"totalCostQTD":33114,"totalHrsQTD":495.9,"marginPct":28.8,"effortVariance":-72.4,"costVariance":-79.9,"spi":0.94,"cpi":0.9,"healthScore":47,"completionPct":57},"P06":{"totalRevQTD":49713,"totalCostQTD":34938,"totalHrsQTD":451.8,"marginPct":29.7,"effortVariance":-87.4,"costVariance":-88.4,"spi":1.07,"cpi":0.99,"healthScore":52,"completionPct":72},"P07":{"totalRevQTD":36852,"totalCostQTD":26234,"totalHrsQTD":415.7,"marginPct":28.8,"effortVariance":-65.4,"costVariance":-75.6,"spi":0.93,"cpi":0.93,"healthScore":47,"completionPct":91},"P08":{"totalRevQTD":40128,"totalCostQTD":28293,"totalHrsQTD":341.8,"marginPct":29.5,"effortVariance":-87.8,"costVariance":-88.2,"spi":0.92,"cpi":0.81,"healthScore":46,"completionPct":88},"P09":{"totalRevQTD":36322,"totalCostQTD":25932,"totalHrsQTD":419.1,"marginPct":28.6,"effortVariance":-78.2,"costVariance":-82.7,"spi":0.91,"cpi":0.81,"healthScore":38,"completionPct":81},"P10":{"totalRevQTD":49922,"totalCostQTD":35438,"totalHrsQTD":560.3,"marginPct":29.0,"effortVariance":-76.7,"costVariance":-80.8,"spi":1.07,"cpi":0.84,"healthScore":48,"completionPct":83},"P11":{"totalRevQTD":36970,"totalCostQTD":26748,"totalHrsQTD":437.1,"marginPct":27.6,"effortVariance":-72.7,"costVariance":-78.2,"spi":0.95,"cpi":0.81,"healthScore":41,"completionPct":61},"P12":{"totalRevQTD":32924,"totalCostQTD":23078,"totalHrsQTD":269.7,"marginPct":29.9,"effortVariance":-92.9,"costVariance":-91.6,"spi":1.02,"cpi":0.94,"healthScore":46,"completionPct":64}},"orgWeekly":{"rev":[37859,38111,37623,40268,40143,41059,41628,40568,42619,41150,43103,42312,43495],"cost":[26886,27077,26726,28604,28521,29165,29563,28817,30273,29229,30609,30061,30897],"margin":[29.0,29.0,29.0,29.0,29.0,29.0,29.0,29.0,29.0,29.0,29.0,29.0,29.0],"hrs":[400.5,405.9,398.8,427.9,427.8,434.8,438.9,430.1,451.4,434.2,455.5,449.8,462.2]},"orgKpi":{"qtdRev":529938,"qtdCost":376428,"qtdHrs":5617.8,"qtdMargin":29.0,"qtdGrossProfit":153510}};
+
+/* ═══ HELPERS ═══════════════════════════════════════════════ */
+const el = id => document.getElementById(id);
+const fmt  = v => '$' + Math.round(v).toLocaleString();
+const fmtK = v => '$' + (Math.round(v/100)/10) + 'K';
+const fmtM = v => v >= 1e6 ? '$' + (Math.round(v/1e4)/100) + 'M' : '$' + (Math.round(v/100)/10) + 'K';
+const C = '#4a5568'; // chart tick color
+
+const _ch = {};
+function mkC(id, cfg) {
+  if (_ch[id]) { try { _ch[id].destroy(); } catch(e){} }
+  const canvas = el(id);
+  if (!canvas) return;
+  _ch[id] = new Chart(canvas.getContext('2d'), cfg);
+}
+
+function sbdg(s) {
+  const m = {'On Track':'b-gn','In Progress':'b-bl','At Risk':'b-am','Over Budget':'b-rd','Completed':'b-tl'};
+  return `<span class="bdg ${m[s]||'b-gy'}">${s}</span>`;
+}
+function pfbdg(pfId) {
+  const pf = D.portfolios.find(p => p.id === pfId);
+  return pf ? `<span class="bdg" style="background:${pf.color}20;color:${pf.color};font-size:9.5px">${pf.name}</span>` : '';
+}
+function hcol(h) { return h>=75?'#22c55e':h>=50?'#4d8ef0':h>=30?'#f59e0b':'#f04444'; }
+
+/* ═══ STATE ═══════════════════════════════════════════════════ */
+let TF      = 'day';   // day | week | qtd
+let tsGran  = 'day';
+let pdGran  = 'day';
+let curPF   = 'all';
+let curPage = 'org';
+let pdProjId = D.projects[0].id;
+let teamEmpId = D.team[0].id;
+
+/* ═══ SIDEBAR ═══════════════════════════════════════════════ */
+function openSB()  { el('sb').classList.add('open'); el('overlay').classList.add('open'); }
+function closeSB() { el('sb').classList.remove('open'); el('overlay').classList.remove('open'); }
+
+document.querySelectorAll('.ni[data-pg]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ni').forEach(n => n.classList.remove('act'));
+    btn.classList.add('act');
+    showPage(btn.dataset.pg);
+    closeSB();
+  });
+});
+
+function showPage(pg) {
+  curPage = pg;
+  document.querySelectorAll('.pg').forEach(s => s.classList.remove('act'));
+  el('pg-' + pg).classList.add('act');
+  const meta = {
+    org:         ['Org Overview','PIDOP / Organisation'],
+    pnl:         ['P&L Statement','PIDOP / Finance / P&L'],
+    ts:          ['Time Series Analytics','PIDOP / Analytics'],
+    portfolios:  ['Portfolio View','PIDOP / Portfolios'],
+    projs:       ['All Projects','PIDOP / Projects'],
+    pdrilldown:  ['Project Drill-down','PIDOP / Projects / Detail'],
+    team:        ['Team Utilization','PIDOP / People'],
+    alloc:       ['Allocation Matrix','PIDOP / People / Matrix'],
+    billing:     ['Billing & Cost','PIDOP / Finance / Billing'],
+    forecast:    ['Forecast & Risk','PIDOP / Forecast'],
+    reco:        ['AI Recommendations','PIDOP / Intelligence'],
+
+  };
+  if (meta[pg]) { el('pgT').textContent = meta[pg][0]; el('pgBC').textContent = meta[pg][1]; }
+  // Show/hide TF toggle (only org + ts use it)
+  el('tfToggle').style.display = ['org','ts'].includes(pg) ? '' : 'none';
+  // Show/hide PF filter (org, ts, portfolios, projs, billing use it)
+  el('pfSel').style.display = ['org','ts','portfolios','projs','billing'].includes(pg) ? '' : 'none';
+  renderPage(pg);
+}
+
+function renderPage(pg) {
+  const r = {
+    org:        buildOrg,
+    pnl:        buildPnL,
+    ts:         buildTS,
+    portfolios: buildPortfolios,
+    projs:      () => renderProjList(),
+    pdrilldown: initPD,
+    team:       initTeam,
+    alloc:      buildAlloc,
+    billing:    buildBilling,
+    forecast:   buildForecast,
+    reco:       initReco,
+  };
+  if (r[pg]) r[pg]();
+}
+
+/* ═══ TF TOGGLE ═══════════════════════════════════════════════ */
+function setTF(v) {
+  TF = v;
+  ['tfD','tfW','tfQ'].forEach(id => el(id).classList.remove('act'));
+  el({day:'tfD',week:'tfW',qtd:'tfQ'}[v]).classList.add('act');
+  if (curPage === 'org') buildOrg();
+  if (curPage === 'ts')  renderTS();
+}
+
+/* ═══ PF FILTER (header) ═══════════════════════════════════════ */
+function onPFChange(v) {
+  curPF = v;
+  if (curPage === 'org')        buildOrg();
+  if (curPage === 'projs')      renderProjList();
+  if (curPage === 'portfolios') { buildPortfolios(); highlightPFTab(v); }
+  if (curPage === 'billing')    buildBilling();
+  if (curPage === 'ts')         renderTS();
+  if (curPage === 'billing')    buildBilling();
+  // Sync own in-page filters
+  if (el('projPFF'))  el('projPFF').value  = v;
+  if (el('tsScopeSel') && v !== 'all') el('tsScopeSel').value = v;
+  if (el('tsScopeSel') && v === 'all') el('tsScopeSel').value = 'all';
+  if (el('tsScopeSel')) { if (v !== 'all') el('tsScopeSel').value = v; else el('tsScopeSel').value = 'all'; }
+}
+
+/* ═══ ORG OVERVIEW ═══════════════════════════════════════════════ */
+function buildOrg() {
+  // Determine which projects are in scope
+  const inScope = curPF === 'all' ? D.projects : D.projects.filter(p => p.portfolio === curPF);
+  const inScopePids = new Set(inScope.map(p => p.id));
+
+  // Aggregate weekly/daily/qtd from scoped projects
+  function aggArr(src, key) {
+    const out = Array(src === 'day' ? 30 : 13).fill(0);
+    inScope.forEach(p => {
+      const arr = (src === 'day' ? D.projDaily : D.projWeekly)[p.id][key];
+      arr.forEach((v,i) => out[i] += v);
+    });
+    return out.map(v => Math.round(v));
+  }
+
+  let revArr, costArr, labels, subTxt;
+  if (TF === 'week') {
+    revArr  = aggArr('week','rev');
+    costArr = aggArr('week','cost');
+    labels  = D.weeks; subTxt = 'Weekly · Q2 2025';
+  } else if (TF === 'day') {
+    revArr  = aggArr('day','rev');
+    costArr = aggArr('day','cost');
+    labels  = D.days; subTxt = 'Daily · Jun 2025';
+  } else {
+    revArr  = [inScope.reduce((s,p) => s + D.projKpi[p.id].totalRevQTD, 0)];
+    costArr = [inScope.reduce((s,p) => s + D.projKpi[p.id].totalCostQTD, 0)];
+    labels  = ['QTD Total']; subTxt = 'Quarter to date';
+  }
+  const gpArr  = revArr.map((v,i) => v - costArr[i]);
+  const mgArr  = revArr.map((v,i) => v > 0 ? Math.round((v - costArr[i]) / v * 1000) / 10 : 0);
+
+  const totRev  = inScope.reduce((s,p) => s + D.projKpi[p.id].totalRevQTD, 0);
+  const totCost = inScope.reduce((s,p) => s + D.projKpi[p.id].totalCostQTD, 0);
+  const totGP   = totRev - totCost;
+  const totMg   = totRev > 0 ? Math.round((totGP/totRev)*1000)/10 : 0;
+  const totHrs  = inScope.reduce((s,p) => s + D.projKpi[p.id].totalHrsQTD, 0);
+  const pfLabel = curPF === 'all' ? 'Organisation' : D.portfolios.find(p=>p.id===curPF)?.name;
+
+  el('orgKpis').innerHTML = `
+    <div class="kc bl"><div class="kl">QTD Revenue</div><div class="kv bl">${fmtM(totRev)}</div><div class="kd up">↑ +11.4% vs Q1</div></div>
+    <div class="kc gn"><div class="kl">Gross Profit</div><div class="kv gn">${fmtM(totGP)}</div><div class="kd up">↑ +8.2% vs Q1</div></div>
+    <div class="kc tl"><div class="kl">Gross Margin</div><div class="kv tl">${totMg}%</div><div class="kd">Target: 32%</div></div>
+    <div class="kc am"><div class="kl">Total Cost</div><div class="kv am">${fmtM(totCost)}</div><div class="kd dn">+3.1% vs plan</div></div>
+    <div class="kc bl"><div class="kl">Effort Hours</div><div class="kv bl">${Math.round(totHrs).toLocaleString()}h</div><div class="kd">Q2 logged</div></div>
+    <div class="kc pu"><div class="kl">Projects</div><div class="kv pu">${inScope.length}</div><div class="kd">${pfLabel}</div></div>
+    <div class="kc gn"><div class="kl">On Track</div><div class="kv gn">${inScope.filter(p=>p.status==='On Track').length}</div><div class="kd">of ${inScope.length}</div></div>
+    <div class="kc rd"><div class="kl">At Risk / OB</div><div class="kv rd">${inScope.filter(p=>['At Risk','Over Budget'].includes(p.status)).length}</div><div class="kd">Need attention</div></div>`;
+
+  // Portfolio cards (filtered)
+  const pfShow = curPF === 'all' ? D.portfolios : D.portfolios.filter(p => p.id === curPF);
+  el('pfCards').innerHTML = pfShow.map(pf => {
+    const projs = D.projects.filter(p => p.portfolio === pf.id);
+    const pGP = pf.qtdRev - pf.qtdCost;
+    return `<div class="pf-card" style="background:linear-gradient(135deg,${pf.bg},var(--bg3));border-color:${pf.color}33;" onclick="drillPortfolio('${pf.id}')">
+      <div class="pf-name" style="color:${pf.color}">${pf.name}</div>
+      <div class="pf-meta">${pf.projectCount} projects · ${pf.qtdMargin}% margin QTD</div>
+      <div class="pf-kpis">
+        <div class="pf-k"><div class="pf-kl">Revenue</div><div class="pf-kv" style="color:${pf.color}">${fmtM(pf.qtdRev)}</div></div>
+        <div class="pf-k"><div class="pf-kl">Margin</div><div class="pf-kv" style="color:${pf.qtdMargin>=30?'#22c55e':'#f59e0b'}">${pf.qtdMargin}%</div></div>
+        <div class="pf-k"><div class="pf-kl">Cost</div><div class="pf-kv" style="color:var(--tx2)">${fmtM(pf.qtdCost)}</div></div>
+        <div class="pf-k"><div class="pf-kl">Hours</div><div class="pf-kv" style="color:var(--tx2)">${Math.round(pf.qtdHrs).toLocaleString()}</div></div>
+      </div>
+      <div class="pf-bar"><div class="pf-bar-fill" style="width:${Math.min(100,Math.round(pf.qtdCost/pf.qtdRev*100))}%;background:${pf.color}"></div></div>
+    </div>`;
+  }).join('');
+
+  el('orgRevCt').textContent = `${pfLabel} — Revenue vs Cost`;
+  el('orgRevCs').textContent = subTxt;
+  el('orgMgCs').textContent  = subTxt;
+
+  mkC('orgRevC',{type:'bar',data:{labels,datasets:[
+    {label:'Revenue',data:revArr,backgroundColor:'rgba(77,142,240,.7)',borderRadius:3},
+    {label:'Cost',data:costArr,backgroundColor:'rgba(240,68,68,.6)',borderRadius:3},
+    {label:'GP',data:gpArr,backgroundColor:'rgba(34,197,94,.6)',borderRadius:3},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+    scales:{x:{ticks:{color:C,font:{size:9},maxRotation:40},grid:{color:'rgba(255,255,255,.03)'}},
+            y:{ticks:{color:C,font:{size:10},callback:v=>fmtK(v)},grid:{color:'rgba(255,255,255,.03)'}}}}});
+
+  mkC('orgMgC',{type:'line',data:{labels,datasets:[{label:'Margin%',data:mgArr,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.07)',tension:.4,fill:true,pointRadius:2,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:C,font:{size:9},maxRotation:40},grid:{color:'rgba(255,255,255,.03)'}},
+              y:{ticks:{color:C,font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.03)'},suggestedMin:20,suggestedMax:42}}}});
+
+  const pfCols = D.portfolios.map(p=>p.color);
+  mkC('pfRevD',{type:'doughnut',data:{labels:D.portfolios.map(p=>p.name),datasets:[{data:D.portfolios.map(p=>p.qtdRev),backgroundColor:pfCols,borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{color:'#7c889e',font:{size:9},boxWidth:8,padding:7}}}}});
+  mkC('pfHrsD',{type:'doughnut',data:{labels:D.portfolios.map(p=>p.name),datasets:[{data:D.portfolios.map(p=>p.qtdHrs),backgroundColor:pfCols,borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{color:'#7c889e',font:{size:9},boxWidth:8,padding:7}}}}});
+
+  const sc = {}; D.projects.forEach(p => { sc[p.status]=(sc[p.status]||0)+1; });
+  const sCols = {'On Track':'#22c55e','In Progress':'#4d8ef0','At Risk':'#f59e0b','Over Budget':'#f04444','Completed':'#2dd4bf'};
+  mkC('statusD',{type:'doughnut',data:{labels:Object.keys(sc),datasets:[{data:Object.values(sc),backgroundColor:Object.keys(sc).map(k=>sCols[k]||'#545f75'),borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{color:'#7c889e',font:{size:9},boxWidth:8,padding:7}}}}});
+}
+
+function drillPortfolio(pfId) {
+  el('pfSel').value = pfId;
+  curPF = pfId;
+  document.querySelector('[data-pg="portfolios"]').click();
+}
+
+/* ═══ P&L STATEMENT ═══════════════════════════════════════════════ */
+function buildPnL() {
+  // Build tab switching (remove old listeners by replacing elements)
+  document.querySelectorAll('#pnlTabs .tab').forEach(tab => {
+    const clone = tab.cloneNode(true);
+    tab.parentNode.replaceChild(clone, tab);
+  });
+  document.querySelectorAll('#pnlTabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('#pnlTabs .tab').forEach(t=>t.classList.remove('act'));
+      tab.classList.add('act');
+      document.querySelectorAll('#pg-pnl .tp').forEach(p=>p.classList.remove('act'));
+      el(tab.dataset.tp).classList.add('act');
+    });
+  });
+
+  const k = D.orgKpi;
+  const opex = Math.round(k.qtdCost * 0.08);
+  const ebitda = k.qtdGrossProfit - opex;
+
+  el('pnl-org').innerHTML = `<div class="tbl-wrap"><table class="pl-table">
+    <thead><tr><th>Line Item</th><th>QTD Actual</th><th>QTD Plan</th><th>Variance $</th><th>Var %</th></tr></thead>
+    <tbody>
+      <tr class="sh"><td colspan="5">Revenue</td></tr>
+      ${D.portfolios.map(pf=>`<tr><td>&nbsp;&nbsp;${pf.name}</td><td>${fmt(pf.qtdRev)}</td><td>${fmt(pf.qtdRev*.94)}</td><td style="color:var(--grn)">+${fmt(pf.qtdRev*.06)}</td><td style="color:var(--grn)">+6.4%</td></tr>`).join('')}
+      <tr class="tot"><td>Total Revenue</td><td>${fmt(k.qtdRev)}</td><td>${fmt(k.qtdRev*.94)}</td><td style="color:var(--grn)">+${fmt(k.qtdRev*.06)}</td><td style="color:var(--grn)">+6.4%</td></tr>
+      <tr class="sh"><td colspan="5">Cost of Delivery</td></tr>
+      ${D.portfolios.map(pf=>`<tr><td>&nbsp;&nbsp;${pf.name}</td><td>(${fmt(pf.qtdCost)})</td><td>(${fmt(pf.qtdCost*.97)})</td><td style="color:var(--red)">−${fmt(pf.qtdCost*.03)}</td><td style="color:var(--red)">−3.1%</td></tr>`).join('')}
+      <tr class="tot"><td>Total Cost</td><td>(${fmt(k.qtdCost)})</td><td>(${fmt(k.qtdCost*.97)})</td><td style="color:var(--red)">−${fmt(k.qtdCost*.03)}</td><td style="color:var(--red)">−3.1%</td></tr>
+      <tr class="gp tot"><td>Gross Profit</td><td>${fmt(k.qtdGrossProfit)}</td><td>${fmt(k.qtdGrossProfit*.90)}</td><td>+${fmt(k.qtdGrossProfit*.10)}</td><td>+10.2%</td></tr>
+      <tr class="gp tot"><td>Gross Margin %</td><td>${k.qtdMargin}%</td><td>30.5%</td><td>+${(k.qtdMargin-30.5).toFixed(1)}pp</td><td>—</td></tr>
+      <tr class="sh"><td colspan="5">Operating Expenses</td></tr>
+      <tr><td>&nbsp;&nbsp;Overhead &amp; Admin</td><td>(${fmt(opex)})</td><td>(${fmt(opex*.9)})</td><td style="color:var(--red)">−${fmt(opex*.1)}</td><td style="color:var(--red)">−10%</td></tr>
+      <tr class="tot gp"><td>EBITDA</td><td>${fmt(ebitda)}</td><td>${fmt(ebitda*.91)}</td><td>+${fmt(ebitda*.09)}</td><td>+9.3%</td></tr>
+    </tbody></table></div>`;
+
+  el('pnl-pf').innerHTML = `<div class="tbl-wrap"><table class="pl-table">
+    <thead><tr><th>Portfolio / Project</th><th>Contract $</th><th>QTD Rev</th><th>QTD Cost</th><th>Gross Profit</th><th>Margin</th><th>CPI</th><th>Status</th></tr></thead>
+    <tbody>${D.portfolios.map(pf=>{
+      const projs = D.projects.filter(p=>p.portfolio===pf.id);
+      const rows = projs.map(p=>{
+        const kpi=D.projKpi[p.id]; const gp=kpi.totalRevQTD-kpi.totalCostQTD;
+        return `<tr><td style="padding-left:18px;font-weight:400">${p.name} <span style="font-size:10px;color:var(--tx3)">${p.client}</span></td>
+          <td>${fmtM(p.contractVal)}</td><td>${fmt(kpi.totalRevQTD)}</td><td>(${fmt(kpi.totalCostQTD)})</td>
+          <td style="color:${gp>=0?'var(--grn)':'var(--red)'}">${fmt(gp)}</td>
+          <td><span class="bdg ${kpi.marginPct>=30?'b-gn':kpi.marginPct>=20?'b-am':'b-rd'}">${kpi.marginPct}%</span></td>
+          <td><span class="bdg ${kpi.cpi>=1?'b-gn':kpi.cpi>=0.9?'b-am':'b-rd'}">${kpi.cpi}</span></td>
+          <td>${sbdg(p.status)}</td></tr>`;
+      }).join('');
+      const pGP=pf.qtdRev-pf.qtdCost;
+      return `<tr class="sh"><td colspan="8" style="color:${pf.color}">${pf.name}</td></tr>${rows}
+        <tr class="tot"><td style="padding-left:10px">${pf.name} Total</td><td>—</td><td>${fmt(pf.qtdRev)}</td><td>(${fmt(pf.qtdCost)})</td>
+          <td style="color:var(--grn)">${fmt(pGP)}</td><td>${pf.qtdMargin}%</td><td>—</td><td>—</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+
+  el('pnl-proj').innerHTML = `<div class="tbl-wrap"><table class="pl-table">
+    <thead><tr><th>Project</th><th>Client</th><th>Type</th><th>Contract $</th><th>QTD Rev</th><th>QTD Cost</th><th>GP</th><th>Margin</th><th>Eff Var</th></tr></thead>
+    <tbody>${D.projects.map(p=>{const kpi=D.projKpi[p.id];const gp=kpi.totalRevQTD-kpi.totalCostQTD;
+      return `<tr><td>${p.name}</td><td style="font-size:10.5px">${p.client}</td><td><span class="bdg b-gy">${p.type}</span></td>
+        <td>${fmtM(p.contractVal)}</td><td>${fmt(kpi.totalRevQTD)}</td><td>(${fmt(kpi.totalCostQTD)})</td>
+        <td style="color:${gp>=0?'var(--grn)':'var(--red)'}">${fmt(gp)}</td>
+        <td><span class="bdg ${kpi.marginPct>=30?'b-gn':kpi.marginPct>=20?'b-am':'b-rd'}">${kpi.marginPct}%</span></td>
+        <td><span class="bdg ${Math.abs(kpi.effortVariance)<5?'b-gn':kpi.effortVariance>10?'b-rd':'b-am'}">${kpi.effortVariance>0?'+':''}${kpi.effortVariance}%</span></td>
+      </tr>`;}).join('')}
+    </tbody></table></div>`;
+
+  const wR=D.orgWeekly.rev, wC=D.orgWeekly.cost;
+  el('pnl-wk').innerHTML = `<div class="tbl-wrap" style="overflow-x:auto;"><table class="pl-table" style="min-width:900px;">
+    <thead><tr><th>Metric</th>${D.weeks.map(w=>`<th>${w}</th>`).join('')}<th>QTD</th></tr></thead>
+    <tbody>
+      <tr><td>Revenue</td>${wR.map(v=>`<td>${fmt(v)}</td>`).join('')}<td style="color:var(--blue)">${fmt(k.qtdRev)}</td></tr>
+      <tr><td>Cost</td>${wC.map(v=>`<td>(${fmt(v)})</td>`).join('')}<td style="color:var(--red)">(${fmt(k.qtdCost)})</td></tr>
+      <tr class="gp"><td>Gross Profit</td>${wR.map((v,i)=>`<td>${fmt(v-wC[i])}</td>`).join('')}<td>${fmt(k.qtdGrossProfit)}</td></tr>
+      <tr><td>Margin %</td>${D.orgWeekly.margin.map(v=>`<td>${v}%</td>`).join('')}<td>${k.qtdMargin}%</td></tr>
+      <tr><td>Hours</td>${D.orgWeekly.hrs.map(v=>`<td>${Math.round(v)}</td>`).join('')}<td>${Math.round(k.qtdHrs)}</td></tr>
+    </tbody></table></div>`;
+}
+
+/* ═══ TIME SERIES ═══════════════════════════════════════════════ */
+let _tsTblInited = false;
+function buildTS() {
+  if (!_tsTblInited) {
+    D.projects.forEach(p => { el('tsTblSel').innerHTML += `<option value="${p.id}">${p.name}</option>`; });
+    _tsTblInited = true;
+  }
+  renderTS();
+  renderTSTbl();
+}
+
+function setTSGran(v) {
+  tsGran = v;
+  el('tsDBtn').classList.toggle('act', v==='day');
+  el('tsWBtn').classList.toggle('act', v==='week');
+  renderTS(); renderTSTbl();
+}
+
+function renderTS() {
+  const scope  = el('tsScopeSel').value;
+  const metric = el('tsMetSel').value;
+  const isDay  = tsGran === 'day';
+  const labels = isDay ? D.days : D.weeks;
+  const src    = isDay ? 'projDaily' : 'projWeekly';
+
+  // Build scoped projects
+  let scopeProjs;
+  if (scope === 'all') { scopeProjs = D.projects; }
+  else { scopeProjs = D.projects.filter(p => p.portfolio === scope); }
+
+  const arr = Array(isDay?30:13).fill(0);
+  const arrCost = Array(isDay?30:13).fill(0);
+  scopeProjs.forEach(p => {
+    D[src][p.id].rev.forEach((v,i)  => arr[i] += v);
+    D[src][p.id].cost.forEach((v,i) => arrCost[i] += v);
+  });
+
+  let dataArr, isLine = false;
+  if (metric === 'rev')    { dataArr = arr.map(Math.round); }
+  else if (metric === 'cost')   { dataArr = arrCost.map(Math.round); }
+  else if (metric === 'hrs') {
+    const arrH = Array(isDay?30:13).fill(0);
+    scopeProjs.forEach(p => D[src][p.id].hrs.forEach((v,i) => arrH[i] += v));
+    dataArr = arrH.map(v => Math.round(v*10)/10);
+  } else {
+    dataArr = arr.map((v,i) => v>0 ? Math.round((v-arrCost[i])/v*1000)/10 : 0);
+    isLine = true;
+  }
+
+  const mLabel = {rev:'Revenue ($)',cost:'Cost ($)',margin:'Margin (%)',hrs:'Hours'};
+  const scopeName = scope==='all' ? 'Organisation' : D.portfolios.find(p=>p.id===scope)?.name;
+  el('tsMainCt').textContent = `${scopeName} — ${mLabel[metric]} ${isDay?'(Daily)':'(Weekly)'}`;
+  el('tsMainCs').textContent = isDay ? 'Last 30 days · Jun 2025' : 'Q2 2025 · 13 weeks';
+  el('tsHrsCt').textContent  = `Effort Hours — ${isDay?'Daily':'Weekly'}`;
+
+  mkC('tsMainC',{
+    type: isLine ? 'line' : 'bar',
+    data:{labels,datasets:[{
+      label:mLabel[metric],data:dataArr,
+      backgroundColor:isLine?'transparent':'rgba(77,142,240,.65)',
+      borderColor:'#4d8ef0',borderRadius:isLine?0:3,fill:isLine,tension:.4,
+      pointRadius:isLine?2:0,borderWidth:isLine?2:1
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+      scales:{x:{ticks:{color:C,font:{size:9},maxRotation:45},grid:{color:'rgba(255,255,255,.03)'}},
+              y:{ticks:{color:C,font:{size:10},callback:v=>metric==='margin'?v+'%':metric==='hrs'?v+'h':fmtK(v)},grid:{color:'rgba(255,255,255,.03)'}}}}
+  });
+
+  // Portfolio comparison always weekly
+  const pfDs = D.portfolios.map(pf => {
+    const pfArr = Array(13).fill(0);
+    D.projects.filter(p=>p.portfolio===pf.id).forEach(p => D.projWeekly[p.id].rev.forEach((v,i) => pfArr[i] += v));
+    return {label:pf.name,data:pfArr.map(Math.round),borderColor:pf.color,backgroundColor:pf.color+'22',tension:.4,fill:false,pointRadius:2,borderWidth:2};
+  });
+  mkC('tsPFComp',{type:'line',data:{labels:D.weeks,datasets:pfDs},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:'#7c889e',font:{size:9},boxWidth:8,padding:7}}},
+      scales:{x:{ticks:{color:C,font:{size:9},maxRotation:40},grid:{color:'rgba(255,255,255,.03)'}},
+              y:{ticks:{color:C,font:{size:10},callback:v=>fmtK(v)},grid:{color:'rgba(255,255,255,.03)'}}}}});
+
+  // Hours chart
+  const hArr = Array(isDay?30:13).fill(0);
+  scopeProjs.forEach(p => D[src][p.id].hrs.forEach((v,i) => hArr[i] += v));
+  mkC('tsHrsC',{type:'bar',data:{labels,datasets:[{label:'Hours',data:hArr.map(v=>Math.round(v*10)/10),backgroundColor:'rgba(167,139,250,.6)',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:C,font:{size:9},maxRotation:40},grid:{color:'rgba(255,255,255,.03)'}},
+              y:{ticks:{color:C,font:{size:10},callback:v=>v+'h'},grid:{color:'rgba(255,255,255,.03)'}}}}});
+}
+
+function renderTSTbl() {
+  const pid = el('tsTblSel').value;
+  const revA = pid==='all' ? D.orgDaily.rev  : D.projDaily[pid].rev;
+  const cstA = pid==='all' ? D.orgDaily.cost : D.projDaily[pid].cost;
+  const hrsA = pid==='all' ? D.orgDaily.hrs  : D.projDaily[pid].hrs;
+  el('tsTblCs').textContent = pid==='all' ? 'Org-level · last 30 days' : D.projects.find(p=>p.id===pid)?.name + ' · last 30 days';
+  let cumR = 0;
+  el('tsTblBody').innerHTML = D.days.map((day,i) => {
+    const r=revA[i], c=cstA[i], gp=r-c, mg=r>0?Math.round(gp/r*100):0, h=hrsA[i];
+    cumR += r;
+    return `<tr><td>${day}</td><td>${fmt(r)}</td><td>${fmt(c)}</td>
+      <td style="color:${gp>=0?'var(--grn)':'var(--red)'}">${fmt(gp)}</td>
+      <td><span class="bdg ${mg>=30?'b-gn':mg>=20?'b-am':'b-rd'}">${mg}%</span></td>
+      <td>${Math.round(h*10)/10}h</td><td>${h>0?fmt(r/h)+'/hr':'—'}</td></tr>`;
+  }).join('');
+}
+
+/* ═══ PORTFOLIOS ═══════════════════════════════════════════════ */
+let _pfBuilt = false;
+function buildPortfolios() {
+  if (_pfBuilt) { highlightPFTab(curPF); return; }
+  _pfBuilt = true;
+  const tabs = el('pfTabsEl'), panes = el('pfPanes');
+  tabs.innerHTML = ''; panes.innerHTML = '';
+
+  D.portfolios.forEach((pf, i) => {
+    const tab = document.createElement('div');
+    tab.className = 'tab' + (i===0?' act':'');
+    tab.textContent = pf.name;
+    tab.dataset.pfid = pf.id;
+    tab.style.color = i===0 ? pf.color : '';
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('#pfTabsEl .tab').forEach(t=>{t.classList.remove('act');t.style.color='';});
+      tab.classList.add('act'); tab.style.color = pf.color;
+      document.querySelectorAll('#pfPanes .tp').forEach(p=>p.classList.remove('act'));
+      el('pfp-'+pf.id).classList.add('act');
+    });
+    tabs.appendChild(tab);
+
+    const projs = D.projects.filter(p => p.portfolio === pf.id);
+    const pane = document.createElement('div');
+    pane.className = 'tp' + (i===0?' act':'');
+    pane.id = 'pfp-' + pf.id;
+
+    const projRows = projs.map(p => {
+      const kpi = D.projKpi[p.id]; const gp = kpi.totalRevQTD - kpi.totalCostQTD;
+      return `<div class="proj-row">
+        <span><div style="font-weight:500;color:var(--tx)">${p.name}</div><div style="font-size:10px;color:var(--tx3)">${p.client} · ${p.pm}</div></span>
+        <span>${pfbdg(p.portfolio)}</span>
+        <span><span class="bdg b-gy">${p.type}</span></span>
+        <span class="mono" style="font-size:11px;color:var(--blue)">${fmt(kpi.totalRevQTD)}</span>
+        <span class="mono" style="font-size:11px;color:var(--red)">${fmt(kpi.totalCostQTD)}</span>
+        <span><span class="bdg ${kpi.marginPct>=30?'b-gn':kpi.marginPct>=20?'b-am':'b-rd'}">${kpi.marginPct}%</span></span>
+        <span>${sbdg(p.status)}</span>
+      </div>`;
+    }).join('');
+
+    pane.innerHTML = `
+      <div class="kg" style="margin-bottom:14px;">
+        <div class="kc bl"><div class="kl">Projects</div><div class="kv bl">${pf.projectCount}</div></div>
+        <div class="kc tl"><div class="kl">QTD Revenue</div><div class="kv tl">${fmtM(pf.qtdRev)}</div></div>
+        <div class="kc am"><div class="kl">QTD Cost</div><div class="kv am">${fmtM(pf.qtdCost)}</div></div>
+        <div class="kc gn"><div class="kl">Gross Profit</div><div class="kv gn">${fmtM(pf.qtdRev-pf.qtdCost)}</div></div>
+        <div class="kc pu"><div class="kl">Margin</div><div class="kv pu">${pf.qtdMargin}%</div></div>
+        <div class="kc bl"><div class="kl">Hours</div><div class="kv bl">${Math.round(pf.qtdHrs).toLocaleString()}</div></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;margin-bottom:11px;">
+        <div class="proj-hdr"><span>Project / Client</span><span>Portfolio</span><span>Type</span><span>QTD Rev</span><span>QTD Cost</span><span>Margin</span><span>Status</span></div>
+        ${projRows}
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ch"><div><div class="ct">${pf.name} — Weekly Revenue vs Cost</div></div></div><div class="cw" style="height:190px"><canvas id="pfC-${pf.id}" role="img" aria-label="Portfolio weekly">Portfolio weekly.</canvas></div></div>
+        <div class="card"><div class="ch"><div><div class="ct">Project Revenue Mix</div></div></div><div class="cw" style="height:190px"><canvas id="pfM-${pf.id}" role="img" aria-label="Portfolio mix">Portfolio mix.</canvas></div></div>
+      </div>`;
+    panes.appendChild(pane);
+
+    // Draw charts async after DOM is ready
+    requestAnimationFrame(() => {
+      const pfWR = Array(13).fill(0), pfWC = Array(13).fill(0);
+      projs.forEach(p => { D.projWeekly[p.id].rev.forEach((v,i)=>pfWR[i]+=v); D.projWeekly[p.id].cost.forEach((v,i)=>pfWC[i]+=v); });
+      mkC('pfC-'+pf.id,{type:'bar',data:{labels:D.weeks,datasets:[
+        {label:'Revenue',data:pfWR.map(Math.round),backgroundColor:'rgba(77,142,240,.7)',borderRadius:3},
+        {label:'Cost',data:pfWC.map(Math.round),backgroundColor:'rgba(240,68,68,.55)',borderRadius:3},
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:C,font:{size:8},maxRotation:40},grid:{color:'rgba(255,255,255,.03)'}},
+                y:{ticks:{color:C,font:{size:9},callback:v=>fmtK(v)},grid:{color:'rgba(255,255,255,.03)'}}}}});
+      const palC = ['#4d8ef0','#2dd4bf','#a78bfa','#f59e0b'];
+      mkC('pfM-'+pf.id,{type:'doughnut',data:{labels:projs.map(p=>p.name),datasets:[{data:projs.map(p=>D.projKpi[p.id].totalRevQTD),backgroundColor:palC,borderWidth:0,hoverOffset:4}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'right',labels:{color:'#7c889e',font:{size:9},boxWidth:8,padding:6}}}}});
+    });
+  });
+}
+
+function highlightPFTab(pfId) {
+  document.querySelectorAll('#pfTabsEl .tab').forEach(t => {
+    const match = t.dataset.pfid === pfId || (pfId === 'all');
+    if (pfId !== 'all' && t.dataset.pfid === pfId) {
+      t.click();
+    }
+  });
+}
+
+/* ═══ ALL PROJECTS ═══════════════════════════════════════════════ */
+function renderProjList() {
+  const q    = (el('projSearch')?.value || '').toLowerCase();
+  const stat = el('projStatusF')?.value || 'all';
+  const pff  = el('projPFF')?.value || curPF;
+
+  // Sync header dropdown
+  if (el('pfSel') && pff !== el('pfSel').value) { /* don't loop */ }
+
+  let projs = D.projects;
+  if (pff !== 'all') projs = projs.filter(p => p.portfolio === pff);
+  if (stat !== 'all') projs = projs.filter(p => p.status === stat);
+  if (q) projs = projs.filter(p => p.name.toLowerCase().includes(q) || p.client.toLowerCase().includes(q));
+
+  el('projListEl').innerHTML = projs.map(p => {
+    const kpi = D.projKpi[p.id];
+    const pf  = D.portfolios.find(pf => pf.id === p.portfolio);
+    return `<div class="proj-row">
+      <span><div style="font-weight:500;color:var(--tx)">${p.name}</div><div style="font-size:10px;color:var(--tx3)">${p.client} · ${p.pm}</div></span>
+      <span><span class="bdg" style="background:${pf.color}20;color:${pf.color}">${pf.name}</span></span>
+      <span><span class="bdg b-gy">${p.type}</span></span>
+      <span class="mono" style="color:var(--blue);font-size:11px">${fmt(kpi.totalRevQTD)}</span>
+      <span class="mono" style="color:var(--red);font-size:11px">${fmt(kpi.totalCostQTD)}</span>
+      <span><span class="bdg ${kpi.marginPct>=30?'b-gn':kpi.marginPct>=20?'b-am':'b-rd'}">${kpi.marginPct}%</span></span>
+      <span>${sbdg(p.status)}</span>
+    </div>`;
+  }).join('') || '<div style="padding:20px 14px;color:var(--tx3);font-size:12px">No projects match filters.</div>';
+}
+
+/* ═══ PROJECT DRILL-DOWN ═══════════════════════════════════════════ */
+let _pdInited = false;
+function initPD() {
+  if (!_pdInited) {
+    D.projects.forEach(p => { el('pdSel').innerHTML += `<option value="${p.id}">${p.name} — ${p.client}</option>`; });
+    _pdInited = true;
+  }
+  pdProjId = el('pdSel').value || D.projects[0].id;
+  renderPD();
+}
+function setPDGran(v) {
+  pdGran = v;
+  el('pdDBtn').classList.toggle('act', v==='day');
+  el('pdWBtn').classList.toggle('act', v==='week');
+  renderPD();
+}
+function renderPD() {
+  pdProjId = el('pdSel').value;
+  const p    = D.projects.find(pr => pr.id === pdProjId);
+  const kpi  = D.projKpi[pdProjId];
+  const isD  = pdGran === 'day';
+  const labels = isD ? D.days : D.weeks;
+  const revA   = isD ? D.projDaily[pdProjId].rev  : D.projWeekly[pdProjId].rev;
+  const cstA   = isD ? D.projDaily[pdProjId].cost : D.projWeekly[pdProjId].cost;
+  const hrsA   = isD ? D.projDaily[pdProjId].hrs  : D.projWeekly[pdProjId].hrs;
+  const gpA    = revA.map((v,i) => v - cstA[i]);
+  const mgA    = revA.map((v,i) => v>0 ? Math.round((v-cstA[i])/v*1000)/10 : 0);
+
+  const gp = kpi.totalRevQTD - kpi.totalCostQTD;
+  el('pdKpis').innerHTML = `
+    <div class="kc bl"><div class="kl">QTD Revenue</div><div class="kv bl">${fmt(kpi.totalRevQTD)}</div></div>
+    <div class="kc am"><div class="kl">QTD Cost</div><div class="kv am">${fmt(kpi.totalCostQTD)}</div></div>
+    <div class="kc gn"><div class="kl">Gross Profit</div><div class="kv gn">${fmt(gp)}</div></div>
+    <div class="kc tl"><div class="kl">Margin</div><div class="kv tl">${kpi.marginPct}%</div></div>
+    <div class="kc pu"><div class="kl">QTD Hours</div><div class="kv pu">${Math.round(kpi.totalHrsQTD)}h</div></div>
+    <div class="kc bl"><div class="kl">SPI</div><div class="kv bl" style="color:${kpi.spi>=1?'var(--grn)':'var(--red)'}">${kpi.spi}</div></div>
+    <div class="kc bl"><div class="kl">CPI</div><div class="kv bl" style="color:${kpi.cpi>=1?'var(--grn)':'var(--red)'}">${kpi.cpi}</div></div>
+    <div class="kc bl"><div class="kl">Health</div><div class="kv bl" style="color:${hcol(kpi.healthScore)}">${kpi.healthScore}</div></div>`;
+
+  el('pdRevCt').textContent = `${p.name} — Revenue vs Cost (${isD?'Daily':'Weekly'})`;
+  el('pdRevCs').textContent = isD ? 'Last 30 days' : 'Q2 2025 · 13 weeks';
+  el('pdTblCt').textContent = `${isD?'Daily':'Weekly'} Detail — ${p.name}`;
+
+  mkC('pdRevC',{type:'bar',data:{labels,datasets:[
+    {label:'Revenue',data:revA,backgroundColor:'rgba(77,142,240,.7)',borderRadius:3},
+    {label:'Cost',data:cstA,backgroundColor:'rgba(240,68,68,.55)',borderRadius:3},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+    scales:{x:{ticks:{color:C,font:{size:9},maxRotation:45},grid:{color:'rgba(255,255,255,.03)'}},
+            y:{ticks:{color:C,font:{size:10},callback:v=>fmtK(v)},grid:{color:'rgba(255,255,255,.03)'}}}}});
+
+  mkC('pdHrsC',{type:'bar',data:{labels,datasets:[{label:'Hours',data:hrsA.map(v=>Math.round(v*10)/10),backgroundColor:'rgba(167,139,250,.6)',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:C,font:{size:9},maxRotation:45},grid:{color:'rgba(255,255,255,.03)'}},
+              y:{ticks:{color:C,font:{size:10},callback:v=>v+'h'},grid:{color:'rgba(255,255,255,.03)'}}}}});
+
+  let cumR=0, cumC2=0;
+  const cumRA = revA.map(v=>{cumR+=v;return Math.round(cumR);});
+  const cumCA = cstA.map(v=>{cumC2+=v;return Math.round(cumC2);});
+  const budget = p.contractVal * (isD ? 30/365 : 13/52);
+  mkC('pdCumC',{type:'line',data:{labels,datasets:[
+    {label:'Cum Rev',data:cumRA,borderColor:'#22c55e',tension:.4,pointRadius:0,borderWidth:2,fill:false},
+    {label:'Cum Cost',data:cumCA,borderColor:'#f04444',tension:.4,pointRadius:0,borderWidth:2,fill:false},
+    {label:'Budget',data:Array(labels.length).fill(Math.round(budget)),borderColor:'#f59e0b',borderDash:[4,3],pointRadius:0,borderWidth:1.5,fill:false},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:'#7c889e',font:{size:9},boxWidth:8,padding:7}}},
+    scales:{x:{ticks:{color:C,font:{size:9},maxRotation:45},grid:{color:'rgba(255,255,255,.03)'}},
+            y:{ticks:{color:C,font:{size:10},callback:v=>fmtK(v)},grid:{color:'rgba(255,255,255,.03)'}}}}});
+
+  mkC('pdMgC',{type:'line',data:{labels,datasets:[{label:'Margin%',data:mgA,borderColor:'#2dd4bf',backgroundColor:'rgba(45,212,191,.07)',tension:.4,fill:true,pointRadius:2,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:C,font:{size:9},maxRotation:45},grid:{color:'rgba(255,255,255,.03)'}},
+              y:{ticks:{color:C,font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.03)'},suggestedMin:15,suggestedMax:45}}}});
+
+  let cr=0;
+  el('pdTblBody').innerHTML = labels.map((lbl,i) => {
+    const r=revA[i],c2=cstA[i],gp2=r-c2,mg=r>0?Math.round(gp2/r*100):0,h=hrsA[i]; cr+=r;
+    return `<tr><td>${lbl}</td><td>${Math.round(h*10)/10}h</td><td>${fmt(r)}</td><td>${fmt(c2)}</td>
+      <td style="color:${gp2>=0?'var(--grn)':'var(--red)'}">${fmt(gp2)}</td>
+      <td><span class="bdg ${mg>=30?'b-gn':mg>=20?'b-am':'b-rd'}">${mg}%</span></td>
+      <td class="mono" style="color:var(--tx3)">${fmt(cr)}</td></tr>`;
+  }).join('');
+}
+
+/* ═══ TEAM ═══════════════════════════════════════════════════ */
+let _teamInited = false;
+function initTeam() {
+  if (!_teamInited) {
+    D.team.forEach(e => { el('teamEmpSel').innerHTML += `<option value="${e.id}">${e.name} — ${e.role}</option>`; });
+    _teamInited = true;
+  }
+  // Summary table
+  el('teamSummEl').innerHTML = D.team.map(emp => {
+    const ew = D.empWeekly[emp.id];
+    const totH = ew.hrs.reduce((a,b)=>a+b,0);
+    const avgU = Math.round(ew.util.reduce((a,b)=>a+b,0)/ew.util.length*10)/10;
+    const totC = ew.cost.reduce((a,b)=>a+b,0);
+    const totR = ew.rev.reduce((a,b)=>a+b,0);
+    const mg   = totR>0?Math.round((totR-totC)/totR*100):0;
+    const pjs  = Object.keys(D.alloc[emp.id]||{}).map(pid=>D.projects.find(p=>p.id===pid)?.name.replace('Project ','')).join(', ');
+    return `<tr>
+      <td>${emp.name}</td><td>${emp.role}</td>
+      <td class="mono">${Math.round(totH*10)/10}h</td>
+      <td><span class="bdg ${avgU>=80?'b-gn':avgU>=60?'b-am':'b-rd'}">${avgU}%</span></td>
+      <td class="mono">${fmt(totC)}</td><td class="mono">${fmt(totR)}</td>
+      <td><span class="bdg ${mg>=35?'b-gn':mg>=25?'b-am':'b-rd'}">${mg}%</span></td>
+      <td style="font-size:10.5px;color:var(--tx3)">${pjs}</td>
+    </tr>`;
+  }).join('');
+  teamEmpId = el('teamEmpSel').value || D.team[0].id;
+  renderTeamDetail();
+}
+function renderTeamDetail() {
+  teamEmpId = el('teamEmpSel').value;
+  const emp = D.team.find(e => e.id === teamEmpId);
+  const ew  = D.empWeekly[teamEmpId];
+  el('tmRevCt').textContent  = `${emp.name} — Weekly Revenue & Cost`;
+  el('tmRevCs').textContent  = emp.role + ' · Q2 2025';
+  el('tmUtCt').textContent   = `${emp.name} — Weekly Utilization %`;
+  el('tmWkCt').textContent   = `${emp.name} — Weekly Detail`;
+  mkC('tmRevC',{type:'bar',data:{labels:D.weeks,datasets:[
+    {label:'Revenue',data:ew.rev,backgroundColor:'rgba(34,197,94,.6)',borderRadius:3},
+    {label:'Cost',data:ew.cost,backgroundColor:'rgba(240,68,68,.55)',borderRadius:3},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+    scales:{x:{ticks:{color:C,font:{size:9},maxRotation:40},grid:{color:'rgba(255,255,255,.03)'}},
+            y:{ticks:{color:C,font:{size:10},callback:v=>fmtK(v)},grid:{color:'rgba(255,255,255,.03)'}}}}});
+  mkC('tmUtC',{type:'line',data:{labels:D.weeks,datasets:[
+    {label:'Util%',data:ew.util,borderColor:'#4d8ef0',backgroundColor:'rgba(77,142,240,.08)',tension:.4,fill:true,pointRadius:3,borderWidth:2},
+    {label:'100%',data:Array(13).fill(100),borderColor:'rgba(240,68,68,.35)',borderDash:[4,3],pointRadius:0,borderWidth:1.5,fill:false},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:C,font:{size:9},maxRotation:40},grid:{color:'rgba(255,255,255,.03)'}},
+            y:{ticks:{color:C,font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.03)'},suggestedMin:40,suggestedMax:130}}}});
+  el('tmWkEl').innerHTML = D.weeks.map((wk,i) => {
+    const mg = ew.rev[i]>0?Math.round((ew.rev[i]-ew.cost[i])/ew.rev[i]*100):0;
+    return `<tr><td>${wk}</td><td class="mono">${Math.round(ew.hrs[i]*10)/10}h</td>
+      <td><span class="bdg ${ew.util[i]>=80?'b-gn':ew.util[i]>=60?'b-am':'b-rd'}">${ew.util[i]}%</span></td>
+      <td class="mono">${fmt(ew.cost[i])}</td><td class="mono">${fmt(ew.rev[i])}</td>
+      <td><span class="bdg ${mg>=35?'b-gn':mg>=25?'b-am':'b-rd'}">${mg}%</span></td></tr>`;
+  }).join('');
+}
+
+/* ═══ ALLOCATION MATRIX ═══════════════════════════════════════════ */
+function buildAlloc() {
+  const t = el('allocTbl');
+  let hdr = `<thead><tr style="background:var(--bg4)"><th style="padding:8px 12px;font-size:9px;font-family:var(--mono);color:var(--tx3);text-align:left;border-bottom:1px solid var(--bdr);min-width:140px;position:sticky;left:0;background:var(--bg4)">Member</th>`;
+  D.projects.forEach(p => {
+    const pf = D.portfolios.find(pf=>pf.id===p.portfolio);
+    hdr += `<th style="padding:6px 9px;font-size:9px;font-family:var(--mono);color:${pf.color};border-bottom:1px solid var(--bdr);text-align:center;white-space:nowrap;min-width:80px">${p.name.replace('Project','')}<br><span style="color:var(--tx3);font-size:8px">${p.client.split(' ')[0]}</span></th>`;
+  });
+  hdr += `<th style="padding:6px 9px;font-size:9px;font-family:var(--mono);color:var(--tx3);border-bottom:1px solid var(--bdr);text-align:center;min-width:60px">Total</th></tr></thead>`;
+
+  let body = '<tbody>';
+  D.team.forEach(emp => {
+    const tot = Object.values(D.alloc[emp.id]||{}).reduce((a,b)=>a+b,0);
+    body += `<tr><td style="padding:8px 12px;border-bottom:1px solid var(--bdr);position:sticky;left:0;background:var(--bg3)"><div style="font-weight:500;color:var(--tx);font-size:12px">${emp.name}</div><div style="font-size:9.5px;color:var(--tx3)">${emp.role}</div></td>`;
+    D.projects.forEach(p => {
+      const a = (D.alloc[emp.id]||{})[p.id]||0;
+      if (!a) { body += `<td style="padding:6px 9px;border-bottom:1px solid var(--bdr);text-align:center;color:var(--tx3);font-size:10px">—</td>`; return; }
+      const col = a>=30?'var(--grn)':a>=20?'var(--blue)':'var(--amb)';
+      const wkH = Math.round(a/100*40*10)/10;
+      body += `<td style="padding:6px 9px;border-bottom:1px solid var(--bdr);text-align:center"><div style="font-size:12px;font-weight:500;font-family:var(--mono);color:${col}">${a}%</div><div style="font-size:9px;color:var(--tx3)">${wkH}h/wk</div></td>`;
+    });
+    body += `<td style="padding:6px 9px;border-bottom:1px solid var(--bdr);text-align:center"><span class="bdg ${tot>100?'b-rd':tot>=80?'b-gn':'b-am'}">${tot}%</span></td></tr>`;
+  });
+  t.innerHTML = hdr + body + '</tbody>';
+}
+
+/* ═══ BILLING ═══════════════════════════════════════════════════ */
+function buildBilling() {
+  const scope = curPF === 'all' ? D.projects : D.projects.filter(p=>p.portfolio===curPF);
+  const totC  = scope.reduce((s,p)=>s+p.contractVal,0);
+  const totTgt= scope.reduce((s,p)=>s+p.contractVal*13/52,0);
+  const totRev= scope.reduce((s,p)=>s+D.projKpi[p.id].totalRevQTD,0);
+  const totLk = Math.max(0,totTgt-totRev);
+  const totCst= scope.reduce((s,p)=>s+D.projKpi[p.id].totalCostQTD,0);
+  const avgCPI= (scope.reduce((s,p)=>s+D.projKpi[p.id].cpi,0)/scope.length).toFixed(2);
+
+  el('billKpis').innerHTML = `
+    <div class="kc tl"><div class="kl">Contract Value</div><div class="kv tl">${fmtM(totC)}</div><div class="kd">${scope.length} projects</div></div>
+    <div class="kc bl"><div class="kl">QTD Target</div><div class="kv bl">${fmtM(totTgt)}</div><div class="kd">Prorated 13 wks</div></div>
+    <div class="kc gn"><div class="kl">QTD Billed</div><div class="kv gn">${fmtM(totRev)}</div><div class="kd up">Actual revenue</div></div>
+    <div class="kc rd"><div class="kl">Leakage</div><div class="kv rd">${fmtM(totLk)}</div><div class="kd dn">Unbilled gap</div></div>
+    <div class="kc am"><div class="kl">QTD Cost</div><div class="kv am">${fmtM(totCst)}</div></div>
+    <div class="kc pu"><div class="kl">Avg CPI</div><div class="kv pu">${avgCPI}</div></div>`;
+
+  const pNames = scope.map(p=>p.name.replace('Project ',''));
+  const targets= scope.map(p=>Math.round(p.contractVal*13/52));
+  const actuals= scope.map(p=>D.projKpi[p.id].totalRevQTD);
+  mkC('billBarC',{type:'bar',data:{labels:pNames,datasets:[
+    {label:'Target',data:targets,backgroundColor:'#2563d4',borderRadius:4},
+    {label:'Actual',data:actuals,backgroundColor:'#22c55e',borderRadius:4},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:C,font:{size:9},maxRotation:35},grid:{color:'rgba(255,255,255,.03)'}},
+            y:{ticks:{color:C,font:{size:10},callback:v=>fmtK(v)},grid:{color:'rgba(255,255,255,.03)'}}}}});
+
+  const leaks = scope.map(p=>Math.max(0,Math.round(p.contractVal*13/52-D.projKpi[p.id].totalRevQTD)));
+  mkC('leakC',{type:'bar',data:{labels:pNames,datasets:[{label:'Leakage',data:leaks,backgroundColor:leaks.map(v=>v>20000?'#f04444':v>10000?'#f59e0b':'#22c55e'),borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:C,font:{size:9},maxRotation:35},grid:{color:'rgba(255,255,255,.03)'}},
+              y:{ticks:{color:C,font:{size:10},callback:v=>fmtK(v)},grid:{color:'rgba(255,255,255,.03)'}}}}});
+
+  el('billBody').innerHTML = scope.map(p => {
+    const kpi=D.projKpi[p.id]; const gp=kpi.totalRevQTD-kpi.totalCostQTD;
+    const tgt=Math.round(p.contractVal*13/52); const lk=Math.max(0,tgt-kpi.totalRevQTD);
+    const pf=D.portfolios.find(pf=>pf.id===p.portfolio);
+    return `<tr>
+      <td>${p.name}</td>
+      <td><span class="bdg" style="background:${pf.color}20;color:${pf.color}">${pf.name}</span></td>
+      <td><span class="bdg b-gy">${p.type}</span></td>
+      <td class="mono">${fmtM(p.contractVal)}</td>
+      <td class="mono">${fmt(tgt)}</td>
+      <td class="mono" style="color:var(--grn)">${fmt(kpi.totalRevQTD)}</td>
+      <td class="mono" style="color:${lk>20000?'var(--red)':lk>10000?'var(--amb)':'var(--grn)'}">${fmt(lk)}</td>
+      <td class="mono">${fmt(kpi.totalCostQTD)}</td>
+      <td class="mono" style="color:${gp>=0?'var(--grn)':'var(--red)'}">${fmt(gp)}</td>
+      <td><span class="bdg ${kpi.marginPct>=30?'b-gn':kpi.marginPct>=20?'b-am':'b-rd'}">${kpi.marginPct}%</span></td>
+      <td><span class="bdg ${kpi.cpi>=1?'b-gn':kpi.cpi>=0.9?'b-am':'b-rd'}">${kpi.cpi}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══ FORECAST ═══════════════════════════════════════════════════ */
+function buildForecast() {
+  const wC = D.orgWeekly.cost; let cum=0;
+  const cumA = wC.map(v=>{cum+=v;return Math.round(cum);});
+  const totBudget = D.projects.reduce((s,p)=>s+p.estimatedCost*13/52,0);
+  const proj13 = D.weeks.map((_,i)=>Math.round(totBudget*(i+1)/13));
+  mkC('fcBurnC',{type:'line',data:{labels:D.weeks,datasets:[
+    {label:'Actual Cumul.',data:cumA,borderColor:'#f04444',tension:.4,pointRadius:2,borderWidth:2,fill:false},
+    {label:'Projected',data:proj13,borderColor:'#f59e0b',borderDash:[4,3],tension:0,pointRadius:0,borderWidth:1.5,fill:false},
+    {label:'Budget Cap',data:Array(13).fill(Math.round(totBudget)),borderColor:'rgba(240,68,68,.3)',borderDash:[2,4],pointRadius:0,borderWidth:1,fill:false},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:'#7c889e',font:{size:9},boxWidth:8,padding:7}}},
+    scales:{x:{ticks:{color:C,font:{size:9},maxRotation:40},grid:{color:'rgba(255,255,255,.03)'}},
+            y:{ticks:{color:C,font:{size:10},callback:v=>fmtK(v)},grid:{color:'rgba(255,255,255,.03)'}}}}});
+
+  const scData = D.projects.map(p=>{const kpi=D.projKpi[p.id];return {x:kpi.spi,y:kpi.cpi,label:p.name.replace('Project ',''),r:8};});
+  const scCols = D.projects.map(p=>{const k=D.projKpi[p.id];return k.spi>=1&&k.cpi>=1?'#22c55e':k.spi<0.9||k.cpi<0.9?'#f04444':'#f59e0b';});
+  mkC('fcSpiC',{type:'bubble',data:{datasets:[{data:scData,backgroundColor:scCols.map(c=>c+'99'),borderColor:scCols,borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw.label}: SPI ${ctx.raw.x} / CPI ${ctx.raw.y}`}}},
+      scales:{x:{min:.7,max:1.2,ticks:{color:C,font:{size:9}},title:{display:true,text:'SPI (Schedule)',color:C,font:{size:10}},grid:{color:'rgba(255,255,255,.03)'}},
+              y:{min:.7,max:1.2,ticks:{color:C,font:{size:9}},title:{display:true,text:'CPI (Cost)',color:C,font:{size:10}},grid:{color:'rgba(255,255,255,.03)'}}}}});
+
+  const risks=[
+    {lvl:'HIGH',col:'var(--red)',bg:'var(--red-d)',bdr:'rgba(240,68,68,.2)',icon:'fa-triangle-exclamation',
+     title:'Project Nexus — Budget overrun predicted within 3 weeks',
+     body:'Forecast Agent: Current burn rate will exhaust remaining budget. CPI: '+D.projKpi['P02'].cpi+'. Recommend scope review. Confidence 88%.'},
+    {lvl:'HIGH',col:'var(--red)',bg:'var(--red-d)',bdr:'rgba(240,68,68,.2)',icon:'fa-user-clock',
+     title:'Sara Reinholt — Utilization >100% for 4 consecutive weeks (Burnout risk)',
+     body:'Resource Agent: Averaging 107% utilization on Project Nexus. Recommend immediate load balancing. Confidence 93%.'},
+    {lvl:'MED',col:'var(--amb)',bg:'var(--amb-d)',bdr:'rgba(245,158,11,.2)',icon:'fa-sack-dollar',
+     title:'Revenue leakage of $'+Math.round(Math.max(0,D.projects.reduce((s,p)=>s+p.contractVal*13/52,0)-D.orgKpi.qtdRev)/1000)+'K detected across portfolio',
+     body:'Finance Agent: Projects Orion, Sirius, and Hydra show milestone delivery delays impacting invoice triggers. Review recommended within 5 days.'},
+    {lvl:'MED',col:'var(--amb)',bg:'var(--amb-d)',bdr:'rgba(245,158,11,.2)',icon:'fa-rocket',
+     title:'Project Vega — Cost variance +11.3%, Over Budget flag raised',
+     body:'Finance Agent: Actual cost exceeds estimate. HIPAA compliance scope additions driving overrun. CPI: '+D.projKpi['P07'].cpi+'.'},
+    {lvl:'LOW',col:'var(--grn)',bg:'var(--grn-d)',bdr:'rgba(34,197,94,.2)',icon:'fa-circle-check',
+     title:'Projects Alpha, Lyra, Draco — On schedule, healthy financials',
+     body:'Delivery Agent: All within ±5% effort variance, SPI > 1.0. Continue current trajectory. Confidence 94%.'},
+  ];
+  el('riskEl').innerHTML = risks.map(r=>`
+    <div class="risk-item" style="background:${r.bg};border:1px solid ${r.bdr}">
+      <i class="fa-solid ${r.icon}" style="color:${r.col};font-size:14px;margin-top:2px;flex-shrink:0"></i>
+      <div>
+        <div style="font-size:12.5px;font-weight:500;color:var(--tx);margin-bottom:2px">
+          <span class="bdg" style="background:${r.bg};color:${r.col};margin-right:6px">${r.lvl}</span>${r.title}
+        </div>
+        <div style="font-size:11px;color:var(--tx2)">${r.body}</div>
+      </div>
+    </div>`).join('');
+
+  mkC('fcHlthC',{type:'bar',data:{
+    labels:D.projects.map(p=>p.name.replace('Project ','')),
+    datasets:[{label:'Health',data:D.projects.map(p=>D.projKpi[p.id].healthScore),backgroundColor:D.projects.map(p=>hcol(D.projKpi[p.id].healthScore)),borderRadius:6}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:C,font:{size:9},maxRotation:35},grid:{color:'rgba(255,255,255,.03)'}},
+            y:{max:100,ticks:{color:C,font:{size:10}},grid:{color:'rgba(255,255,255,.03)'},
+               title:{display:true,text:'Score (0–100)',color:C,font:{size:10}}}}}});
+}
+
+/* ═══ EXPORT & TOAST ═══════════════════════════════════════════ */
+function openExport()  { el('expMod').classList.add('open'); }
+function closeExport() { el('expMod').classList.remove('open'); }
+el('expMod').addEventListener('click', function(e){ if(e.target===this) closeExport(); });
+function doExport(f) { closeExport(); toast('Exporting as '+f+'…'); setTimeout(()=>toast(f+' export ready — download started',true),1800); }
+function toast(msg,ok) {
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:18px;right:18px;background:${ok?'var(--grn-d)':'var(--sur2)'};color:${ok?'var(--grn)':'var(--tx)'};border:1px solid ${ok?'rgba(34,197,94,.3)':'var(--bdr2)'};padding:8px 14px;border-radius:8px;font-size:12px;z-index:9999;pointer-events:none;animation:fi .3s ease`;
+  t.textContent = msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   RECOMMENDATION ENGINE
+═══════════════════════════════════════════════════════════════ */
+let _recoTab = 'critical';
+let _allRecs = [];
+
+function generateRecommendations(pfFilter) {
+  const projs = pfFilter === 'all' ? D.projects : D.projects.filter(p => p.portfolio === pfFilter);
+  const recs  = [];
+
+  // ── BILLING LEAKAGE ──────────────────────────────────────────
+  projs.forEach(p => {
+    const kpi    = D.projKpi[p.id];
+    const target = Math.round(p.contractVal * 13 / 52);
+    const leak   = Math.max(0, target - kpi.totalRevQTD);
+    const leakPct = target > 0 ? Math.round(leak / target * 100) : 0;
+    if (leak < 50000) return;
+    const isFixed = p.type === 'Fixed Price', isTM = p.type === 'T&M';
+    recs.push({
+      id:'leak-'+p.id, type:'financial',
+      severity: leak > 200000 ? 'critical' : 'warning',
+      project:p.name, client:p.client,
+      title:`Revenue leakage of ${fmtK(leak)} on ${p.name}`,
+      meta:`${p.type} · ${p.client} · ${leakPct}% of QTD target unbilled`,
+      narrative:`${p.name} (${p.client}) is running a ${leakPct}% billing shortfall against its QTD target of ${fmt(target)}. Only ${fmt(kpi.totalRevQTD)} has been billed of the ${fmt(target)} expected. ${isFixed?`As a Fixed Price contract, this signals milestone gate delays — deliverables are not reaching sign-off, keeping invoice triggers locked.`:isTM?`As a T&M contract, this indicates under-logging of hours, delayed timesheet submissions, or resource under-allocation relative to the agreed rate card.`:`As a Retainer, the monthly billing cadence has likely broken down — either invoices are not being raised or the client has paused approval.`} At current trajectory, the annualised revenue gap could reach ${fmtM(leak * 4)}.`,
+      prescriptions:[
+        isFixed?`Conduct an immediate milestone gate review — identify which deliverables are pending client sign-off and unblock them within 5 business days.`:`Audit timesheet submissions for the past 4 weeks — ensure all billable hours are coded against this project's billing codes.`,
+        `Schedule a finance-PM sync to confirm the next milestone payment date and raise any overdue invoices immediately.`,
+        `Raise a change request if billing shortfall is driven by undocumented scope additions absorbing capacity without billing coverage.`,
+        `Set a weekly billing tracker review — flag any week where actual billing falls more than 15% below the target run rate.`,
+      ],
+      impact:{ financial:leak, risk:leakPct>60?'HIGH':'MED' },
+      impactLabel:`+${fmtK(leak)} recoverable QTD`,
+      impactColor:'var(--grn)',
+    });
+  });
+
+  // ── LOW MARGIN ───────────────────────────────────────────────
+  projs.forEach(p => {
+    const kpi = D.projKpi[p.id];
+    if (kpi.marginPct <= 0 || kpi.marginPct >= 28) return;
+    const gap = 32 - kpi.marginPct;
+    recs.push({
+      id:'margin-'+p.id, type:'financial',
+      severity: kpi.marginPct < 22 ? 'critical' : 'warning',
+      project:p.name, client:p.client,
+      title:`Margin compression on ${p.name} — ${kpi.marginPct}% vs 32% target`,
+      meta:`${p.type} · Margin gap: ${gap.toFixed(1)}pp below target · CPI ${kpi.cpi}`,
+      narrative:`${p.name} is running at ${kpi.marginPct}% gross margin, ${gap.toFixed(1)} percentage points below the organisational target of 32%. The current CPI of ${kpi.cpi} confirms that every dollar of earned value is costing $${(1/kpi.cpi).toFixed(2)} to deliver. Primary drivers are senior resource over-allocation compressing the billing-to-cost spread, and insufficient billing velocity relative to rising delivery costs. If margin remains at ${kpi.marginPct}%, the project will close the quarter contributing ${fmtK(kpi.totalRevQTD*(kpi.marginPct/100))} in gross profit — versus ${fmtK(kpi.totalRevQTD*0.32)} at target margin.`,
+      prescriptions:[
+        `Review resource mix — replace senior resources on non-critical tasks with mid-level engineers. A 20% shift can recover 3–4pp of margin.`,
+        `Audit non-billable overhead absorbed by the project (internal reviews, rework, unbilled change requests) and convert recoverable items to billable scope.`,
+        `Negotiate a rate card revision if the engagement has exceeded its original scope by more than 15%.`,
+        `Institute a weekly margin health review — any week below 25% triggers an automatic PM escalation.`,
+      ],
+      impact:{ financial:Math.round(kpi.totalRevQTD*gap/100), risk:'MED' },
+      impactLabel:`+${gap.toFixed(1)}pp = +${fmtK(kpi.totalRevQTD*gap/100)} GP`,
+      impactColor:'var(--amb)',
+    });
+  });
+
+  // ── CPI OVERRUN ──────────────────────────────────────────────
+  projs.forEach(p => {
+    const kpi = D.projKpi[p.id];
+    if (kpi.cpi >= 0.9) return;
+    recs.push({
+      id:'cpi-'+p.id, type:'financial',
+      severity: kpi.cpi < 0.85 ? 'critical' : 'warning',
+      project:p.name, client:p.client,
+      title:`Cost overrun on ${p.name} — CPI ${kpi.cpi}`,
+      meta:`Every $1 delivered costs $${(1/kpi.cpi).toFixed(2)} · Overrun ~${fmtK(kpi.totalCostQTD*(1-kpi.cpi))} QTD`,
+      narrative:`${p.name}'s Cost Performance Index of ${kpi.cpi} means the project is spending ${((1/kpi.cpi-1)*100).toFixed(0)}% more per unit of delivered value than planned. Based on QTD cost of ${fmt(kpi.totalCostQTD)}, the overrun is approximately ${fmtK(kpi.totalCostQTD*(1-kpi.cpi))}. At this CPI, the Estimate at Completion will exceed budget by approximately ${fmtM(p.estimatedCost*(1/kpi.cpi-1))} if the trajectory is not corrected this quarter.`,
+      prescriptions:[
+        `Conduct an Earned Value Analysis deep-dive — identify the 3–5 WBS nodes consuming the most unplanned effort and freeze non-critical scope on those tasks.`,
+        `Place a 2-week sprint freeze on new feature additions — focus exclusively on closing in-flight work-in-progress to improve earned value per hour.`,
+        `Review and cap overtime: if team members log more than 45h/week, enforce a 40h ceiling and reassign backlog to the next sprint.`,
+        `Issue a revised Budget at Completion forecast to the client sponsor — transparency prevents escalation surprises.`,
+      ],
+      impact:{ financial:Math.round(kpi.totalCostQTD*(1-kpi.cpi)), risk:'HIGH' },
+      impactLabel:`Save ~${fmtK(kpi.totalCostQTD*(1-kpi.cpi))} if CPI restored to 1.0`,
+      impactColor:'var(--red)',
+    });
+  });
+
+  // ── SPI SCHEDULE SLIP ────────────────────────────────────────
+  projs.forEach(p => {
+    const kpi = D.projKpi[p.id];
+    if (kpi.spi >= 0.93) return;
+    const slipWeeks = Math.round((1-kpi.spi)*8);
+    const benchNames = D.team.filter(e=>{const t=Object.values(D.alloc[e.id]||{}).reduce((a,b)=>a+b,0);return t<60;}).map(e=>e.name.split(' ')[0]).slice(0,2);
+    recs.push({
+      id:'spi-'+p.id, type:'delivery',
+      severity: kpi.spi < 0.88 ? 'critical' : 'warning',
+      project:p.name, client:p.client,
+      title:`Schedule slip risk on ${p.name} — SPI ${kpi.spi}`,
+      meta:`${p.client} · ~${slipWeeks} week delay at current velocity · Health: ${kpi.healthScore}/100`,
+      narrative:`${p.name}'s Schedule Performance Index of ${kpi.spi} indicates the team is progressing at ${Math.round(kpi.spi*100)}% of planned velocity — approximately ${slipWeeks} week${slipWeeks>1?'s':''} behind schedule. Every week the deficit is not recovered adds ${(1-kpi.spi).toFixed(2)} weeks to the final delivery date through compounding. If sprint velocity does not improve within the next 2 sprints, formal re-baselining of the end date will be required — a client conversation that is significantly more damaging to relationship trust when reactive rather than proactive.`,
+      prescriptions:[
+        `Run a sprint retrospective focused solely on blockers — surface and remove the top 3 impediments in the next planning session.`,
+        `Implement a no-new-stories policy for 2 sprints — close all in-flight WIP before accepting new backlog items.`,
+        `Add a daily 10-minute blocker stand-up (separate from regular stand-up) to resolve impediments within the same working day.`,
+        `Review sprint backlog for over-committed stories — any story with remaining estimate over 3 days must be broken down or descoped immediately.`,
+        benchNames.length>0?`Consider short-term augmentation from available bench capacity: ${benchNames.join(' and ')} have utilization headroom.`:`Review project headcount and escalate resource gap to resourcing committee this week.`,
+      ],
+      impact:{ financial:0, risk:'HIGH' },
+      impactLabel:`Recover ~${slipWeeks} week schedule slip`,
+      impactColor:'var(--amb)',
+    });
+  });
+
+  // ── AT RISK / OVER BUDGET STATUS ─────────────────────────────
+  projs.filter(p=>['At Risk','Over Budget'].includes(p.status)).forEach(p => {
+    const kpi = D.projKpi[p.id];
+    recs.push({
+      id:'status-'+p.id, type:'delivery',
+      severity: p.status==='Over Budget' ? 'critical' : 'warning',
+      project:p.name, client:p.client,
+      title:`"${p.status}" — ${p.name} requires immediate intervention`,
+      meta:`${p.client} · Health: ${kpi.healthScore}/100 · CPI ${kpi.cpi} · SPI ${kpi.spi}`,
+      narrative:`${p.name} has been formally flagged as "${p.status}" with a composite health score of ${kpi.healthScore}/100. The combination of CPI ${kpi.cpi} and SPI ${kpi.spi} paints a picture of a project under compounding stress. ${p.status==='Over Budget'?`The cost overrun is now material — the project has consumed more budget than its earned value justifies, putting remaining delivery at risk without additional funding or scope cuts.`:`The "At Risk" status means the project is within one adverse event of entering a formal overrun scenario. Proactive intervention now costs significantly less than reactive recovery later.`} At this health score trajectory, the project will require formal executive escalation within 2 weeks if current indicators do not improve.`,
+      prescriptions:[
+        `Escalate to executive sponsor immediately — present a recovery plan with three options: (1) scope reduction to fit budget, (2) budget increase with revised SOW, (3) timeline extension with client agreement.`,
+        `Freeze all discretionary spending — only core delivery work approved by the PM may proceed until status returns to green.`,
+        `Conduct a full WBS audit — identify which tasks have the highest remaining effort and lowest business value; propose descoping to the client this week.`,
+        `Implement daily stand-up with PM, Tech Lead, and Portfolio Director until the project formally returns to green status.`,
+        `Document root causes now in real-time while context is fresh — do not defer lessons learned to project close.`,
+      ],
+      impact:{ financial:kpi.totalCostQTD, risk:'CRITICAL' },
+      impactLabel:`${fmt(kpi.totalCostQTD)} delivery investment at risk`,
+      impactColor:'var(--red)',
+    });
+  });
+
+  // ── OVERALLOCATED EMPLOYEES ──────────────────────────────────
+  D.team.forEach(emp => {
+    const ew = D.empWeekly[emp.id];
+    const avgU = ew.util.reduce((a,b)=>a+b,0)/ew.util.length;
+    const maxU = Math.max(...ew.util);
+    const wksOver = ew.util.filter(u=>u>100).length;
+    if (avgU <= 105 && wksOver < 4) return;
+    const projsOn = Object.keys(D.alloc[emp.id]||{}).map(pid=>D.projects.find(p=>p.id===pid)?.name.replace('Project ','')).filter(Boolean);
+    recs.push({
+      id:'overalloc-'+emp.id, type:'resource',
+      severity: avgU>110||wksOver>=8 ? 'critical' : 'warning',
+      project: projsOn.join(', '),
+      client: emp.role,
+      title:`${emp.name} over-capacity — avg ${Math.round(avgU)}% across ${wksOver} weeks`,
+      meta:`${emp.role} · ${emp.dept} · Peak: ${maxU}% · Projects: ${projsOn.join(', ')}`,
+      narrative:`${emp.name} (${emp.role}) has been operating above 100% capacity for ${wksOver} of the past 13 weeks, averaging ${Math.round(avgU)}% utilization with a peak of ${maxU}%. Sustained over-allocation has three compounding consequences: quality degradation (rushed work generates defects that are 4× more expensive to fix later), burnout trajectory (the productivity cliff-edge for an employee consistently at ${Math.round(avgU)}% is approximately ${Math.round((avgU-100)/10*3)} months away), and single-point-of-failure risk — critical institutional knowledge is concentrated in one over-stretched individual whose departure or breakdown would create an immediate delivery crisis.`,
+      prescriptions:[
+        `Immediately reduce ${emp.name.split(' ')[0]}'s allocation by 20% on their lowest-priority project — reassign those tasks to team members with available capacity.`,
+        `Identify 2–3 tasks in their current sprint that can be redistributed without compromising delivery commitments.`,
+        `Schedule a 1:1 wellbeing check this week — get a first-person view of workload manageability and stress levels.`,
+        `Add a utilization ceiling alert: any individual exceeding 95% for 3 consecutive weeks triggers an automatic load review.`,
+        `Initiate knowledge transfer sessions for ${emp.name.split(' ')[0]}'s key competency areas to reduce single-point-of-failure exposure.`,
+      ],
+      impact:{ financial:0, risk:avgU>110?'HIGH':'MED' },
+      impactLabel:`~${Math.round((avgU-100)*0.4)}h/wk excess load`,
+      impactColor:'var(--red)',
+    });
+  });
+
+  // ── UNDER-UTILISED EMPLOYEES ─────────────────────────────────
+  D.team.forEach(emp => {
+    const ew = D.empWeekly[emp.id];
+    const avgU = ew.util.reduce((a,b)=>a+b,0)/ew.util.length;
+    if (avgU >= 70) return;
+    recs.push({
+      id:'underalloc-'+emp.id, type:'resource',
+      severity:'opportunity',
+      project:'—', client:emp.role,
+      title:`Idle capacity: ${emp.name} avg ${Math.round(avgU)}% utilization`,
+      meta:`${emp.role} · ${emp.dept} · ~${Math.round((80-avgU)*0.4)}h/wk billable opportunity`,
+      narrative:`${emp.name} is averaging ${Math.round(avgU)}% utilization, leaving approximately ${Math.round((80-avgU)*0.4)} potentially billable hours per week unassigned. At their billing rate of $${emp.billRate}/hr, this represents a weekly revenue opportunity cost of $${Math.round((80-avgU)*0.4*emp.billRate).toLocaleString()}. Across the quarter, unrecovered bench time costs the organisation approximately ${fmtK((80-avgU)*0.4*emp.billRate*13)} in foregone gross profit. The under-utilization may reflect insufficient project demand, skills mismatch with current pipeline, or a backlog of non-billable internal work absorbing productive hours.`,
+      prescriptions:[
+        `Immediately review active project backlogs for tasks matching ${emp.name.split(' ')[0]}'s skill profile — assign at least 15–20 additional billable hours per week.`,
+        `Assess fit for projects currently running behind schedule: ${D.projects.filter(p=>D.projKpi[p.id].spi<0.92).map(p=>p.name.replace('Project ','')).slice(0,2).join(' and ')||'check delayed projects'}.`,
+        `If no immediate project demand exists, assign to pre-sales, internal tooling, or innovation work to maintain skill currency and engagement.`,
+        `Review near-term pipeline for opportunities matching this employee's expertise and initiate proactive training to capture upcoming demand.`,
+      ],
+      impact:{ financial:Math.round((80-avgU)*0.4*emp.billRate*13), risk:'LOW' },
+      impactLabel:`+${fmtK((80-avgU)*0.4*emp.billRate*13)} potential QTD revenue`,
+      impactColor:'var(--blue)',
+    });
+  });
+
+  // ── UPSELL OPPORTUNITIES ─────────────────────────────────────
+  projs.filter(p=>D.projKpi[p.id].spi>=1.0&&D.projKpi[p.id].cpi>=1.0).forEach(p => {
+    const kpi = D.projKpi[p.id];
+    recs.push({
+      id:'upsell-'+p.id, type:'opportunity',
+      severity:'opportunity',
+      project:p.name, client:p.client,
+      title:`Account expansion opportunity: ${p.name} delivering above plan`,
+      meta:`${p.client} · SPI ${kpi.spi} · CPI ${kpi.cpi} · Health ${kpi.healthScore}/100`,
+      narrative:`${p.name} is performing above plan — SPI ${kpi.spi} and CPI ${kpi.cpi} create a prime window for account expansion. Clients experiencing above-expectation delivery are statistically 3× more likely to approve additional SOW scope when approached within the same engagement period. At ${kpi.completionPct}% project completion, there is a natural conversation window: what comes next? The relationship credibility earned through strong delivery is a perishable asset — it is most valuable now, not at project close when the team has moved on.`,
+      prescriptions:[
+        `Brief the account manager on current delivery metrics — prepare a one-page "green delivery summary" to share with the client's sponsor at the next governance meeting.`,
+        `Prepare a Phase 2 proposal covering the logical next-phase scope (performance optimisation, analytics layer, or feature expansion) while delivery credibility is at its highest.`,
+        `Request a senior sponsor meeting to present QTD progress — use this as a platform for a value conversation, not just a status update.`,
+        `Mine meeting notes and email threads for outstanding pain points — these are the fastest path to incremental SOW additions without a formal tender process.`,
+      ],
+      impact:{ financial:Math.round(p.contractVal*0.15), risk:'LOW' },
+      impactLabel:`Potential +${fmtM(p.contractVal*0.15)} account expansion`,
+      impactColor:'var(--grn)',
+    });
+  });
+
+  // ── ORG-WIDE MARGIN OPPORTUNITY ───────────────────────────────
+  const orgMg = D.orgKpi.qtdMargin;
+  if (orgMg < 31) {
+    const orgRev = D.orgKpi.qtdRev;
+    recs.push({
+      id:'org-margin', type:'opportunity',
+      severity:'opportunity',
+      project:'Organisation', client:'All Portfolios',
+      title:`Portfolio margin at ${orgMg}% — ${(32-orgMg).toFixed(1)}pp gap worth ${fmtK(orgRev*0.03)} in GP`,
+      meta:`Target: 32% · Current: ${orgMg}% · Addresses all 3 portfolios`,
+      narrative:`The organisation is running at ${orgMg}% gross margin — ${(32-orgMg).toFixed(1)} percentage points below the 32% strategic target. A 3pp margin improvement through resource mix optimisation, billing leakage recovery, and overhead reduction would generate an additional ${fmtK(orgRev*0.03)} in gross profit on the current revenue base of ${fmt(orgRev)}. This improvement compounds: a 3pp gain this quarter sets a healthier baseline for Q3 target setting and improves the organisation's capacity to absorb delivery risk without eroding profitability.`,
+      prescriptions:[
+        `Launch a 4-week Margin Improvement Sprint — each PM identifies and implements one margin-positive action on their project within the next 4 weeks.`,
+        `Review rate cards across all T&M contracts due for renewal — a 5% rate increase at renewal adds approximately 1.5pp of margin at zero delivery cost.`,
+        `Reduce non-billable internal meeting overhead by 15% — implement a policy where any internal meeting over 30 minutes requires PM approval and a documented agenda.`,
+        `Identify the bottom quartile of projects by margin and prepare a re-pricing, re-scoping, or exit recommendation for each on next contract renewal.`,
+      ],
+      impact:{ financial:Math.round(orgRev*0.03), risk:'LOW' },
+      impactLabel:`+${fmtM(orgRev*0.03)} gross profit potential`,
+      impactColor:'var(--teal)',
+    });
+  }
+
+  // Sort: critical → warning → opportunity
+  const sOrd = {critical:0,warning:1,opportunity:2};
+  recs.sort((a,b)=>(sOrd[a.severity]||2)-(sOrd[b.severity]||2));
+  return recs;
+}
+
+function renderRecoPage() {
+  const ctx = (el('recoCtxSel') && el('recoCtxSel').value) || 'all';
+  _allRecs = generateRecommendations(ctx);
+
+  // Update sidebar badge
+  const critCount = _allRecs.filter(r=>r.severity==='critical').length;
+  const badge = el('recoBadge');
+  if (badge) { badge.textContent = critCount; badge.style.background = critCount>0?'var(--red-d)':'var(--grn-d)'; badge.style.color = critCount>0?'var(--red)':'var(--grn)'; }
+
+  // KPIs
+  const crit = _allRecs.filter(r=>r.severity==='critical').length;
+  const warn = _allRecs.filter(r=>r.severity==='warning').length;
+  const opp  = _allRecs.filter(r=>r.type==='opportunity').length;
+  const finImpact = _allRecs.filter(r=>r.impact.financial>0).reduce((s,r)=>s+r.impact.financial,0);
+  el('recoKpis').innerHTML = `
+    <div class="kc rd"><div class="kl">Critical Issues</div><div class="kv rd">${crit}</div><div class="kd">Immediate action needed</div></div>
+    <div class="kc am"><div class="kl">Warnings</div><div class="kv am">${warn}</div><div class="kd">Act within 2 weeks</div></div>
+    <div class="kc bl"><div class="kl">Opportunities</div><div class="kv bl">${opp}</div><div class="kd">Revenue & margin upside</div></div>
+    <div class="kc gn"><div class="kl">Total Recs</div><div class="kv gn">${_allRecs.length}</div><div class="kd">Across all areas</div></div>
+    <div class="kc tl"><div class="kl">Financial Impact</div><div class="kv tl">${fmtM(finImpact)}</div><div class="kd">Addressable QTD gap</div></div>`;
+
+  buildExecBrief(_allRecs);
+  renderRecoTab(_recoTab);
+}
+
+function buildExecBrief(recs) {
+  const crit    = recs.filter(r=>r.severity==='critical');
+  const topLeak = recs.filter(r=>r.id.startsWith('leak')).sort((a,b)=>b.impact.financial-a.impact.financial)[0];
+  const overAlc = recs.filter(r=>r.id.startsWith('overalloc'));
+  el('recoBriefText').innerHTML = `
+    The portfolio is carrying <strong>${crit.length} critical issue${crit.length!==1?'s':''}</strong> requiring immediate executive attention.
+    ${topLeak ? `The largest financial exposure is a <strong>${fmtM(topLeak.impact.financial)} billing shortfall on ${topLeak.project}</strong> — milestone gate delays are the primary root cause.` : ''}
+    ${overAlc.length>0?`<strong>${overAlc.length} team member${overAlc.length>1?'s are':' is'} over-capacity</strong>, creating compounding delivery and quality risk across ${[...new Set(overAlc.flatMap(r=>r.project.split(', ')))].slice(0,3).join(', ')}.`:''}
+    Gross margin is running at <strong>${D.orgKpi.qtdMargin}% vs a 32% target</strong> — a ${(32-D.orgKpi.qtdMargin).toFixed(1)}pp gap representing <strong>${fmtM(D.orgKpi.qtdRev*(32-D.orgKpi.qtdMargin)/100)} of recoverable gross profit</strong> this quarter.
+    <br><br><em style="color:var(--tx3);font-size:11px">Rule-based analysis · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} · Click "Regenerate with AI" for a Claude-written narrative.</em>`;
+}
+
+function renderRecoTab(tab) {
+  _recoTab = tab;
+  document.querySelectorAll('.reco-tab').forEach(t=>t.classList.toggle('act',t.dataset.rt===tab));
+  const map = {
+    critical: r => r.severity==='critical'||r.severity==='warning',
+    financial: r => r.type==='financial',
+    delivery:  r => r.type==='delivery',
+    resource:  r => r.type==='resource',
+    opportunity: r => r.type==='opportunity',
+    all: () => true,
+  };
+  const filtered = _allRecs.filter(map[tab]||(() => true));
+  if (!filtered.length) {
+    el('recoCardsEl').innerHTML = `<div style="grid-column:1/-1;padding:32px;text-align:center;color:var(--tx3);font-size:12.5px">No recommendations in this category for the selected scope.</div>`;
+    return;
+  }
+  el('recoCardsEl').innerHTML = filtered.map(buildRecoCard).join('');
+  document.querySelectorAll('.reco-expand-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rid  = btn.dataset.rid;
+      const pane = el('ai-pane-'+rid);
+      if (!pane) return;
+      const open = pane.classList.toggle('open');
+      btn.innerHTML = open ? '<i class="fa-regular fa-chevron-up"></i> Close AI analysis' : '<i class="fa-regular fa-sparkles"></i> Ask AI for deeper analysis';
+      if (open && !pane.dataset.loaded) streamRecoAI(rid, pane);
+    });
+  });
+}
+
+function buildRecoCard(rec) {
+  const sC = {critical:'var(--red)',warning:'var(--amb)',opportunity:'var(--blue)'};
+  const sBg= {critical:'var(--red-d)',warning:'var(--amb-d)',opportunity:'var(--blue-d)'};
+  const sI = {critical:'fa-triangle-exclamation',warning:'fa-circle-exclamation',opportunity:'fa-bolt'};
+  const tC = {financial:'b-tl',delivery:'b-pu',resource:'b-am',opportunity:'b-gn'};
+  const tL = {financial:'Financial',delivery:'Delivery',resource:'Resource',opportunity:'Opportunity'};
+  const sev = rec.severity==='positive'?'opportunity':rec.severity;
+  const dots= [1,2,3].map(i=>`<div class="impact-dot" style="background:${i<=2?rec.impactColor:'rgba(255,255,255,.1)'}"></div>`).join('');
+  return `
+  <div class="reco-card ${sev}">
+    <div class="reco-head">
+      <div class="reco-icon" style="background:${sBg[sev]};color:${sC[sev]}"><i class="fa-solid ${sI[sev]}"></i></div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+          <span class="bdg ${tC[rec.type]}">${tL[rec.type]}</span>
+          <span class="severity-chip" style="background:${sBg[sev]};color:${sC[sev]}">${sev.toUpperCase()}</span>
+        </div>
+        <div class="reco-title">${rec.title}</div>
+        <div class="reco-meta">${rec.meta}</div>
+      </div>
+    </div>
+    <div class="reco-body">
+      <div class="reco-narrative">${rec.narrative}</div>
+      <div class="reco-rx">
+        <div class="reco-rx-title"><i class="fa-solid fa-prescription" style="font-size:9px"></i>PRESCRIBED ACTIONS</div>
+        ${rec.prescriptions.map((p,i)=>`<div class="reco-rx-item"><div class="reco-rx-dot" style="background:${i===0?sC[sev]:'rgba(255,255,255,.2)'}"></div><span>${p}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="reco-footer">
+      <div class="reco-impact" style="display:flex;align-items:center;gap:6px;">
+        <div class="impact-meter">${dots}</div>
+        <span style="color:${rec.impactColor};font-size:10.5px">${rec.impactLabel}</span>
+        <span class="bdg b-gy">${rec.impact.risk}</span>
+      </div>
+      <button class="reco-expand-btn" data-rid="${rec.id}"><i class="fa-regular fa-sparkles"></i>Ask AI for deeper analysis</button>
+    </div>
+    <div class="reco-ai-panel" id="ai-pane-${rec.id}">
+      <div id="ai-load-${rec.id}" class="reco-ai-loading"><i class="fa-solid fa-circle-notch"></i><span>Claude is analysing this gap…</span></div>
+      <div id="ai-stream-${rec.id}" class="reco-ai-stream" style="display:none"></div>
+    </div>
+  </div>`;
+}
+
+async function streamRecoAI(recId, pane) {
+  pane.dataset.loaded = '1';
+  const rec = _allRecs.find(r=>r.id===recId);
+  if (!rec) return;
+  const loadEl = el('ai-load-'+recId), streamEl = el('ai-stream-'+recId);
+  loadEl.style.display = 'flex'; streamEl.style.display = 'none'; streamEl.innerHTML = '';
+
+  const pfCtx = D.portfolios.map(pf=>`${pf.name}: Rev ${fmtK(pf.qtdRev)}, Margin ${pf.qtdMargin}%`).join('; ');
+  const projCtx = D.projects.slice(0,6).map(p=>{const k=D.projKpi[p.id];return `${p.name}(${p.status},SPI:${k.spi},CPI:${k.cpi},Margin:${k.marginPct}%)`;}).join(', ');
+
+  const systemP = `You are a senior management consultant embedded in an enterprise project intelligence platform. Analyse portfolio data and provide sharp, actionable, narrative-driven advisory. Your style: direct, precise, executive-ready. Use specific numbers. Write in flowing prose — no headers, no markdown, no bullet points. 2–3 paragraphs maximum. Be prescriptive, not descriptive.`;
+  const userP = `Portfolio: Org QTD revenue ${fmt(D.orgKpi.qtdRev)}, margin ${D.orgKpi.qtdMargin}%, ${D.projects.length} projects. Portfolios: ${pfCtx}. Key projects: ${projCtx}.
+
+Gap identified: ${rec.title}
+Category: ${rec.type} / ${rec.severity}
+Detail: ${rec.narrative}
+Initial prescriptions: ${rec.prescriptions.join(' | ')}
+
+Provide a deeper analytical narrative: (1) the likely systemic root cause behind this gap beyond the surface symptom, (2) the second-order impact on the broader portfolio if left unaddressed for 4 more weeks, and (3) the single highest-leverage action the Portfolio Director should personally own to resolve it — with specific timing, ownership, and a measurable outcome. 2–3 paragraphs, no bullet points.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, stream:true, system:systemP, messages:[{role:'user',content:userP}] })
+    });
+    if (!resp.ok) throw new Error('API '+resp.status);
+    loadEl.style.display = 'none'; streamEl.style.display = 'block';
+    streamEl.innerHTML = '<span class="cursor"></span>';
+    const reader = resp.body.getReader(), dec = new TextDecoder();
+    let buf='', full='';
+    while(true) {
+      const {done,value} = await reader.read();
+      if(done) break;
+      buf += dec.decode(value,{stream:true});
+      const lines = buf.split('\n'); buf = lines.pop();
+      for(const line of lines) {
+        if(!line.startsWith('data: ')) continue;
+        const d = line.slice(6).trim();
+        try { const p=JSON.parse(d); if(p.type==='content_block_delta'&&p.delta?.text){full+=p.delta.text; streamEl.innerHTML=full.replace(/\n/g,'<br>')+'<span class="cursor"></span>'; pane.scrollTop=pane.scrollHeight;} } catch(e){}
+      }
+    }
+    streamEl.innerHTML = full.replace(/\n/g,'<br>');
+  } catch(err) {
+    loadEl.style.display='none'; streamEl.style.display='block';
+    streamEl.innerHTML=`<span style="color:var(--amb)">AI analysis unavailable: ${err.message}. The structured recommendation above provides full prescriptive guidance.</span>`;
+  }
+}
+
+async function regenBrief() {
+  const btn=el('regenBriefBtn'); btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Generating…';
+  el('recoAiStatus').textContent='Claude is writing your executive brief…';
+  const crit=_allRecs.filter(r=>r.severity==='critical'), opp=_allRecs.filter(r=>r.type==='opportunity');
+  const leaks=_allRecs.filter(r=>r.id.startsWith('leak')).sort((a,b)=>b.impact.financial-a.impact.financial);
+  const finImpact=_allRecs.filter(r=>r.impact.financial>0).reduce((s,r)=>s+r.impact.financial,0);
+  const prompt=`You are writing an executive intelligence brief for a Portfolio Director overseeing ${D.projects.length} projects generating ${fmt(D.orgKpi.qtdRev)} QTD at ${D.orgKpi.qtdMargin}% margin.
+Data: Critical issues: ${crit.length} (${crit.map(r=>r.title.split('—')[0].trim()).join('; ')}). Addressable financial impact: ${fmtM(finImpact)}. Top leakage: ${leaks[0]?leaks[0].project+' '+fmtK(leaks[0].impact.financial):'none'}. Portfolio margins: ${D.portfolios.map(pf=>pf.name.split(' ')[0]+' '+pf.qtdMargin+'%').join(', ')}. Top opportunities: ${opp.slice(0,2).map(r=>r.title.split('—')[0]).join('; ')}.
+Write a 3-sentence executive intelligence brief. Lead with the most critical risk and its precise financial stake. End with the single most important action the Portfolio Director must personally own this week. No bullets. No headers. Plain prose. Authoritative and urgent.`;
+  try {
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,stream:true,messages:[{role:'user',content:prompt}]})});
+    const reader=resp.body.getReader(), dec=new TextDecoder(); let buf='',full='';
+    el('recoBriefText').innerHTML='<span class="cursor"></span>';
+    while(true){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();for(const l of lines){if(!l.startsWith('data: '))continue;try{const p=JSON.parse(l.slice(6).trim());if(p.type==='content_block_delta'&&p.delta?.text){full+=p.delta.text;el('recoBriefText').innerHTML=full+'<span class="cursor"></span>';}}catch(e){}}}
+    el('recoBriefText').innerHTML=full+`<br><br><em style="color:var(--tx3);font-size:11px">Generated by Claude · ${new Date().toLocaleTimeString()} · Based on QTD actuals</em>`;
+    el('recoAiStatus').textContent='Updated ✓'; setTimeout(()=>{el('recoAiStatus').textContent='';},3000);
+  } catch(err) { el('recoBriefText').innerHTML=`<span style="color:var(--amb)">Could not connect to AI: ${err.message}</span>`; el('recoAiStatus').textContent='AI unavailable'; }
+  finally { btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-wand-magic-sparkles"></i>Regenerate with AI'; }
+}
+
+async function deepDiveAll() {
+  const btn=el('deepDiveBtn'); btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Analysing…';
+  renderRecoTab('all');
+  document.querySelector('[data-rt="all"]').classList.add('act');
+  document.querySelectorAll('.reco-tab').forEach(t=>t.classList.toggle('act',t.dataset.rt==='all'));
+  const critRecs=_allRecs.filter(r=>r.severity==='critical').slice(0,3);
+  for(const rec of critRecs){
+    const pane=el('ai-pane-'+rec.id);
+    const btn2=document.querySelector(`[data-rid="${rec.id}"]`);
+    if(pane&&!pane.dataset.loaded){pane.classList.add('open');if(btn2)btn2.innerHTML='<i class="fa-regular fa-chevron-up"></i> Close';await streamRecoAI(rec.id,pane);await new Promise(r=>setTimeout(r,600));}
+  }
+  btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-microscope"></i>Deep-Dive All Critical Gaps';
+  toast('Deep-dive complete — critical gaps analysed',true);
+}
+
+function initReco() {
+  document.querySelectorAll('.reco-tab').forEach(tab=>{
+    const clone=tab.cloneNode(true); tab.parentNode.replaceChild(clone,tab);
+  });
+  document.querySelectorAll('.reco-tab').forEach(tab=>{ tab.addEventListener('click',()=>renderRecoTab(tab.dataset.rt)); });
+  renderRecoPage();
+}
+
+/* ═══ INIT ═══════════════════════════════════════════════════ */
+// Boot
+showPage('org');
+(function(){try{const r=generateRecommendations('all');const c=r.filter(x=>x.severity==='critical').length;const b=el('recoBadge');if(b){b.textContent=c;b.style.background=c>0?'var(--red-d)':'var(--grn-d)';b.style.color=c>0?'var(--red)':'var(--grn)';}}catch(e){}})();
+</script>
+</body>
+</html>
